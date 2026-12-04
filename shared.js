@@ -48,10 +48,10 @@ const baseLayers=[
   {id:'strip',name:'แถบทีมและคะแนน',x:96,y:78,r:(s,c)=>{const tm=(k,v,sc)=>{const t=c.teams[k];return `<div class="tm" style="--c:var(--${v})">${logo(c,k,44,'#0003')}${t.rank?`<small>${esc(t.rank)}</small>`:''}<b>${esc(t.name||t.code)}</b><em>${sc}</em></div>`};return `<div class="sbs">${tm('away','a',s.as)}${tm('home','h',s.hs)}</div>`}},
   {id:'inn',name:'อินนิ่ง ▲▼',x:736,y:44,r:s=>`<div class="sbi"><i class="tri u ${s.top?'on':''}"></i><b>${s.inning}</b><i class="tri d ${s.top?'':'on'}"></i></div>`},
   {id:'bases',name:'ฐานและเอาต์',x:792,y:44,r:(s,c,R)=>{const p=[[50,14],[28,36],[72,36]];return `<div class="sbb"><svg width="100" height="56" viewBox="0 0 100 56">${[[72,36,0],[50,14,1],[28,36,2]].map(([x,y,i])=>`<rect x="-11" y="-11" width="22" height="22" transform="translate(${x} ${y}) rotate(45)" style="fill:${s.bases[i]?'var(--ac)':'#ffffff30'}"/>`).join('')}</svg><span class="outs">${Array.from({length:R.outs-1},(_,i)=>`<u class="${i<s.o?'on':''}"></u>`).join('')}</span></div>`}},
-  {id:'count',name:'Ball-Strike + ความเร็วลูก',x:892,y:44,r:(s,c,R)=>`<div class="sbc"><b>${s.b}-${s.st}</b><span>${s.speed?esc(s.speed):'–'}<small>${esc(R.unit.toUpperCase())}</small></span></div>`}
+  {id:'count',name:'Ball-Strike',x:892,y:44,r:s=>`<div class="sbc"><b>${s.b}-${s.st}</b></div>`}
 ];
 const baseCtl=[['เหย้า +1','hs',1],['เหย้า −1','hs',-1],['เยือน +1','as',1],['เยือน −1','as',-1],['|'],['ครึ่งอินนิ่งถัดไป','half'],['Ball','b'],['Strike','st'],['Out','o'],['|'],['ฐาน 1','base',0],['ฐาน 2','base',1],['ฐาน 3','base',2],['ล้างฐาน','bclr']];
-const baseRules=[['innings','จำนวนอินนิ่ง','n',1,15],['balls','Ball จนได้วอล์ก','n',1,6],['strikes','Strike จนสไตรก์เอาต์','n',1,5],['outs','เอาต์ต่อครึ่งอินนิ่ง','n',1,5],['unit','หน่วยความเร็วลูก','s',[['km/h','km/h'],['mph','mph']]]];
+const baseRules=[['innings','จำนวนอินนิ่ง','n',1,15],['balls','Ball จนได้วอล์ก','n',1,6],['strikes','Strike จนสไตรก์เอาต์','n',1,5],['outs','เอาต์ต่อครึ่งอินนิ่ง','n',1,5]];
 const clockRules=[['dir','การนับเวลา','s',[['down','นับถอยหลัง'],['up','นับขึ้น']]],['periods','จำนวนช่วง (ควอเตอร์/ครึ่ง)','n',1,8],['len','นาทีต่อช่วง','n',1,90],['ot','นาทีต่อเวลาพิเศษ','n',1,30]];
 
 const SP={
@@ -71,9 +71,9 @@ const SP={
  football:{name:'ฟุตบอล',bg:'bg-foot',clock:true,
   rules:{dir:'up',periods:2,len:45,ot:15},rf:clockRules,
   teams:{home:{code:'BUU',name:'BURAPHA FC',rank:''},away:{code:'KKU',name:'KHON KAEN',rank:''}},
-  event:{name:'ฟุตบอลประเพณี',info:'นัดชิงชนะเลิศ'},
+  event:{name:'ฟุตบอลประเพณี',info:'นัดชิงชนะเลิศ',mid:'VS'},mid:true,
   layers:[
-    {id:'bar',name:'แถบสกอร์',x:100,y:60,r:(s,c)=>`<div class="fb">${logo(c,'home',52,'var(--h)')}<b class="n">${esc(c.teams.home.code)}</b><i style="--c:var(--h)"></i><b class="s">${s.hs}</b><span class="cmp">${logo(c,'comp',60,'var(--ac)')}</span><b class="s">${s.as}</b><i style="--c:var(--a)"></i><b class="n">${esc(c.teams.away.code)}</b>${logo(c,'away',52,'var(--a)')}</div>`},
+    {id:'bar',name:'แถบสกอร์',x:100,y:60,r:(s,c)=>`<div class="fb">${logo(c,'home',60,'var(--h)')}<b class="n">${esc(c.teams.home.code)}</b><i style="--c:var(--h)"></i><b class="s">${s.hs}</b><span class="cmp">${c.event.mid?`<b class="vs">${esc(c.event.mid)}</b>`:logo(c,'comp',60,'var(--ac)')}</span><b class="s">${s.as}</b><i style="--c:var(--a)"></i><b class="n">${esc(c.teams.away.code)}</b>${logo(c,'away',60,'var(--a)')}</div>`},
     {id:'clock',name:'เวลา',x:337,y:124,r:(s,c,R)=>`<div class="fcl"><small>${perLabel('football',R,s.period)}</small>${clockTxt(s)}</div>`},
     {id:'added',name:'ทดเวลา',x:513,y:124,r:s=>`<div class="fad ${s.added?'':'off'}">+${s.added}</div>`},
     pos(L_title,1380,40,false),pos(L_lower,100,900)],
@@ -81,15 +81,15 @@ const SP={
   ctl:[['เหย้า +1','hs',1],['เหย้า −1','hs',-1],['เยือน +1','as',1],['เยือน −1','as',-1],['|'],['เริ่ม/หยุดเวลา','clock'],['ช่วงถัดไป','period'],['ทดเวลา +1','added',1],['ทดเวลา −1','added',-1]],
   fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]},
  baseball:{name:'เบสบอล',bg:'bg-base',
-  rules:{innings:9,balls:4,strikes:3,outs:3,unit:'km/h'},rf:baseRules,
+  rules:{innings:9,balls:4,strikes:3,outs:3},rf:baseRules,
   teams:{home:{code:'BUU',name:'BURAPHA',rank:'2'},away:{code:'CMU',name:'CHIANG MAI',rank:'5'}},
   event:{name:'Thailand University Baseball',info:'เกม 1 จาก 3'},
-  layers:baseLayers,init:()=>({hs:3,as:2,inning:5,top:true,b:1,st:1,o:1,bases:[1,0,1],speed:'118'}),ctl:baseCtl,fields:[['speed','ความเร็วลูกล่าสุด']]},
+  layers:baseLayers,init:()=>({hs:3,as:2,inning:5,top:true,b:1,st:1,o:1,bases:[1,0,1]}),ctl:baseCtl,fields:[]},
  softball:{name:'ซอฟต์บอล',bg:'bg-soft',
-  rules:{innings:7,balls:4,strikes:3,outs:3,unit:'km/h'},rf:baseRules,
+  rules:{innings:7,balls:4,strikes:3,outs:3},rf:baseRules,
   teams:{home:{code:'BUU',name:'BURAPHA',rank:'1'},away:{code:'TU',name:'THAMMASAT',rank:'10'}},
   event:{name:'National Championship',info:'Best of 3: Game 1'},
-  layers:baseLayers,init:()=>({hs:4,as:8,inning:7,top:true,b:1,st:1,o:0,bases:[0,1,0],speed:'105'}),ctl:baseCtl,fields:[['speed','ความเร็วลูกล่าสุด']]},
+  layers:baseLayers,init:()=>({hs:4,as:8,inning:7,top:true,b:1,st:1,o:0,bases:[0,1,0]}),ctl:baseCtl,fields:[]},
  volleyball:{name:'วอลเลย์บอล',bg:'bg-volley',
   rules:{bestOf:5,pts:25,last:15,by:2},
   rf:[['bestOf','จำนวนเซตสูงสุด','s',[[1,'1 เซต'],[3,'ชนะ 2 ใน 3'],[5,'ชนะ 3 ใน 5']]],['pts','แต้มต่อเซต','n',5,50],['last','แต้มเซตตัดสิน','n',5,50],['by','ต้องนำอย่างน้อย (แต้ม)','n',1,3]],

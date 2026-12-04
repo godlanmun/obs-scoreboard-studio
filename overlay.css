@@ -3,8 +3,8 @@
 .layer{position:absolute;transform-origin:0 0;transition:opacity .3s}
 .layer.off{pointer-events:none}
 /* shared overlay parts */
-.lg{display:inline-grid;place-items:center;flex:none;overflow:hidden}
-.lg img{width:100%;height:100%;object-fit:contain}
+.lg{display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;box-sizing:border-box}
+.lg img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;min-width:0;min-height:0}
 .ini{height:100%;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:3px solid #ffffff70}
 .evt{display:flex;align-items:center;gap:16px;background:var(--p);color:var(--t);padding:10px 26px 10px 10px;border-radius:12px;box-shadow:0 10px 28px #0007;font-family:Prompt}
 .evt b{display:block;font-size:32px;line-height:1.2}.evt span{font-size:22px;opacity:.8}
@@ -25,11 +25,12 @@
 
 /* football: compact top bar */
 .fb{display:flex;align-items:stretch;height:64px;background:var(--p);color:var(--t);box-shadow:0 10px 28px #0007;border-radius:6px}
-.fb .lg{width:64px;height:64px;padding:6px}
+.fb .lg{margin:0 4px;padding:2px}
 .fb .n{width:140px;display:grid;place-items:center;font-size:46px;font-weight:800}
 .fb i{width:12px;background:var(--c)}
 .fb .s{width:64px;display:grid;place-items:center;font-size:56px;font-weight:800}
-.fb .cmp{width:84px;background:var(--p2);display:grid;place-items:center}
+.fb .cmp{min-width:84px;padding:0 10px;background:var(--p2);display:grid;place-items:center}
+.fb .vs{font-size:38px;font-weight:800;color:var(--ac);white-space:nowrap}
 .fcl{width:170px;height:52px;background:var(--p2);color:#fff;border-radius:0 0 12px 12px;display:flex;justify-content:center;align-items:baseline;padding-top:6px;font-size:40px;font-weight:700}
 .fcl small{font-size:24px;color:var(--ac);margin-right:8px}
 .fad{height:52px;padding:0 16px;border-radius:0 0 12px 12px;background:var(--ac);color:var(--p2);display:grid;place-items:center;font-size:38px;font-weight:800}.fad.off{opacity:0}
@@ -46,8 +47,8 @@
 .tri.u{border-bottom:13px solid var(--ac)}.tri.d{border-top:13px solid var(--ac)}.tri.on{opacity:1}
 .sbb{width:100px;height:94px;background:var(--p2);display:grid;justify-items:center;align-content:center;gap:4px}
 .sbb .outs{display:flex;gap:8px}.sbb u{width:14px;height:14px;border-radius:50%;background:#ffffff40}.sbb u.on{background:var(--ac)}
-.sbc{width:170px;height:94px;display:grid;grid-template-rows:50px 44px;text-align:center}
-.sbc b{background:var(--p2);color:#fff;font-size:40px;font-weight:800;display:grid;place-items:center}
+.sbc{width:120px;height:94px;display:grid;text-align:center}
+.sbc b{background:var(--p2);color:#fff;font-size:48px;font-weight:800;display:grid;place-items:center}
 .sbc span{background:var(--ac);color:#111;font-size:36px;font-weight:800;display:flex;justify-content:center;align-items:center}.sbc span small{font-size:22px;margin-left:6px}
 
 /* volleyball: bottom centre bar */

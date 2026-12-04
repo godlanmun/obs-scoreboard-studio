@@ -234,7 +234,8 @@ function renderTeams(){
     <label>ชื่อเต็ม<input type="text" maxlength="24" data-t="teams.${k}.name" value="${esc(c.teams[k].name)}"></label>
     <label>อันดับ/ซีด<input type="text" maxlength="3" data-t="teams.${k}.rank" value="${esc(c.teams[k].rank)}"></label></div></div>`;
   $('#teams').innerHTML=`<div class="fld"><label>ชื่อรายการ<input type="text" maxlength="40" data-t="event.name" value="${esc(c.event.name)}"></label>
-    <label>รอบ/ข้อมูลเกม<input type="text" maxlength="30" data-t="event.info" value="${esc(c.event.info)}"></label></div>
+    <label>รอบ/ข้อมูลเกม<input type="text" maxlength="30" data-t="event.info" value="${esc(c.event.info)}"></label>
+    ${SP[sport].mid?`<label>ข้อความตรงกลางแถบสกอร์ (เว้นว่าง = ใช้โลโก้รายการ)<input type="text" maxlength="8" data-t="event.mid" value="${esc(c.event.mid??'')}"></label>`:''}</div>
     <div style="margin-top:12px">${lgRow('comp',' รายการ',c.theme.ac)}</div>${team('home','ทีมเหย้า','h')}${team('away','ทีมเยือน','a')}`;
 }
 function renderRules(){
