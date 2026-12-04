@@ -198,6 +198,8 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 .ext .wk{background:#c0392b;border-color:#c0392b;color:#fff}
 .ext .xx{border-color:#e0a020}
 .ckpanel .on{background:var(--gold);border-color:var(--gold);color:#16130a}
+.rsopt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end;color:var(--ink)}
+.mgmt+.mgmt{margin-top:10px}
 .mgmt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
 </style>
 <section class="band ctlband">
@@ -336,7 +338,10 @@ function renderCtl(){
       <div class="btns">${btn('สลับผู้ตี','cksw')}${btn('Powerplay','ckpp','','pp')}${btn('โบว์เลอร์ใหม่','ckbowl')}${btn('จบอินนิ่ง','ckinn')}${btn('↶ ย้อนกลับ 1 ลูก','ckundo')}</div></div>`
     :`<div class="console">${pad('home')}<div class="mid">${mid}</div>${pad('away')}</div>`;
   $('#ctl').innerHTML=body+(d.fields.length?`<div class="fld" style="margin-top:14px">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`:'')+
-    `<div class="mgmt"><span>จัดการแมตช์: กดก่อนเริ่มแมตช์ใหม่ทุกครั้ง</span><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>`;
+    `<div class="mgmt"><span>จัดการแมตช์: กดก่อนเริ่มแมตช์ใหม่ทุกครั้ง</span><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>
+    <div class="mgmt"><span>คืนค่าการตั้งค่า: ฟอนต์ สี ตำแหน่ง ขนาด การเปิดปิดเลเยอร์ กติกา และสไตล์เลเยอร์ที่เพิ่มเอง (คะแนนไม่ถูกล้าง)</span>
+      <span class="rsopt"><label class="chk"><input type="checkbox" id="rsFull"> ล้างทีม โลโก้ และเลเยอร์ที่เพิ่มเองด้วย</label><label class="chk"><input type="checkbox" id="rsAll"> ใช้กับทุกกีฬา</label>
+      <button class="rst" id="rsBtn" data-confirm="0">รีเซ็ตการตั้งค่าทั้งหมด</button></span></div>`;
   $('#ctlHint').textContent=d.clock?'ปุ่มลัด: Space = เริ่ม/หยุดเวลา':'';
   updateConsole();
 }
@@ -475,11 +480,26 @@ function readLogo(file,cb,max=240){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;sport=b.dataset.sp;sel=null;build();pushState()});
 $('#clear').addEventListener('change',setBg);
 for(const id of ['#ctl','#rules'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.v)});
-let rstT=null;
-$('#ctl').addEventListener('click',e=>{const b=e.target.closest('#rstBtn');if(!b)return;
-  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='กดอีกครั้งเพื่อยืนยัน: ล้างคะแนนทั้งหมด';clearTimeout(rstT);
-    rstT=setTimeout(()=>{const x=$('#rstBtn');if(x){x.dataset.confirm='0';x.textContent='Reset Score · เริ่มแข่งใหม่'}},4000);return}
-  clearTimeout(rstT);act('reset');});
+const CONFIRM={rstBtn:['Reset Score · เริ่มแข่งใหม่','กดอีกครั้งเพื่อยืนยัน: ล้างคะแนนทั้งหมด'],rsBtn:['รีเซ็ตการตั้งค่าทั้งหมด','กดอีกครั้งเพื่อยืนยัน: คืนค่าการตั้งค่า']};
+const confT={};
+$('#ctl').addEventListener('click',e=>{const b=e.target.closest('#rstBtn,#rsBtn');if(!b)return;const id=b.id,[lab,ask]=CONFIRM[id];
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent=ask;clearTimeout(confT[id]);
+    confT[id]=setTimeout(()=>{const x=document.getElementById(id);if(x){x.dataset.confirm='0';x.textContent=lab}},4000);return}
+  clearTimeout(confT[id]);
+  if(id==='rstBtn')act('reset');else resetSettings($('#rsFull')?.checked,$('#rsAll')?.checked);});
+/* Reset settings: fonts, colours, layer positions/sizes/visibility, rules and custom-layer styles.
+   full=true also clears teams, logos and custom layers. Game score is untouched. */
+const CONTENT_KEYS=['name','title','sub','label','text','imgs','cap'];
+function resetSettings(full,all){
+  for(const k of all?Object.keys(SP):[sport]){
+    const d=defCfg(k),old=CFG[k];
+    if(full){CFG[k]=d;continue}
+    const custom=old.custom.map(c=>{const o={...CUSTOM[c.type].d,id:c.id,type:c.type};for(const key of CONTENT_KEYS)if(key in c)o[key]=clone(c[key]);return o});
+    for(const c of custom)d.layers[c.id]={x:CUSTOM[c.type].x,y:CUSTOM[c.type].y,s:1,on:true,z:Object.keys(d.layers).length+1,op:1,lock:false};
+    CFG[k]={...d,teams:clone(old.teams),event:clone(old.event),logos:{...old.logos},custom};
+  }
+  sel=null;build();chStatus&&link&&chStatus('คืนค่าการตั้งค่าแล้ว');
+}
 $('#ctl').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;st()[k]=e.target.value;paint();pushState()});
 $('#rules').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;const f=SP[sport].rf.find(x=>x[0]===k);
   let v=e.target.value;if(f[2]==='n'){v=Math.min(f[4],Math.max(f[3],Math.round(Number(v)||f[3])));e.target.value=v}
