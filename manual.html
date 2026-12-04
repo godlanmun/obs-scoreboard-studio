@@ -203,14 +203,16 @@ ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
       <tr><td>ให้ OBS บันทึกรีเพลย์และสลับซีนอัตโนมัติ</td><td>ปิดไว้ = แสดงแค่กราฟิก (ผู้คุม OBS สลับภาพเอง) เปิด = สั่ง OBS ตามขั้นตอนด้านล่าง</td></tr>
     </tbody>
   </table>
-  <h3>ตั้งค่า OBS สำหรับโหมดสั่งอัตโนมัติ (ทำครั้งเดียว)</h3>
+  <h3>ตั้งค่า OBS สำหรับโหมดสั่งอัตโนมัติ (ทำครั้งเดียว ไม่ต้องลงปลั๊กอิน)</h3>
   <ol>
     <li>Settings → Output → <b>Replay Buffer</b> เปิดใช้งาน ตั้งความยาวมากกว่าความยาวรีเพลย์ในแอป เช่น 20 วินาที แล้วกด Start Replay Buffer</li>
-    <li>สร้างซีนชื่อ <b>Replay</b> (หรือชื่อที่ตั้งในแอป) ใส่แหล่งภาพที่เล่นคลิปรีเพลย์ล่าสุดแบบช้า เช่น ปลั๊กอิน Replay Source ตั้งให้โหลดคลิปล่าสุดเมื่อซีนแสดง</li>
-    <li>ถ้าต้องการความเร็วต่างกัน สร้างซีน <code>Replay 25</code>, <code>Replay 50</code>, <code>Replay 75</code> ระบบจะเลือกซีนตามความเร็วที่กด ถ้าไม่มีจะใช้ซีน <code>Replay</code></li>
-    <li>ใน Browser Source ของ Overlay ตั้ง <b>Page permissions</b> เป็นระดับที่สลับซีนได้ (Advanced access to OBS)</li>
-    <li>ใส่ Browser Source ของ Overlay ไว้ในซีน Replay ด้วย เพื่อให้กราฟิกขึ้นบนภาพรีเพลย์</li>
+    <li>Tools → <b>WebSocket Server Settings</b> ติ๊ก Enable WebSocket server กด Show Connect Info แล้วจดรหัสผ่าน (Server Password) และพอร์ต (ปกติ 4455)</li>
+    <li>สร้างซีนชื่อ <b>Replay</b> แล้วเพิ่ม <b>Media Source</b> ชื่อ <code>Replay Clip</code> (ชื่อต้องตรงกับช่อง "ชื่อ Media Source ที่เล่นคลิป" ในแอป) ไม่ต้องเลือกไฟล์ แอปจะใส่คลิปล่าสุดและตั้งความเร็วให้เอง</li>
+    <li>ใส่ Browser Source ของ Overlay ไว้บนสุดของซีน Replay ด้วย เพื่อให้กราฟิกขึ้นบนภาพรีเพลย์</li>
+    <li>แก้ URL ของ Browser Source ทุกตัวบนเครื่อง OBS นี้ ให้ต่อท้ายด้วย <code>&amp;obspw=รหัสผ่าน</code> (ถ้าพอร์ตไม่ใช่ 4455 เติม <code>&amp;obsport=พอร์ต</code>) แล้วกด Refresh</li>
+    <li>ในแอป ติ๊ก <b>ให้ OBS บันทึกรีเพลย์และสลับซีนอัตโนมัติ</b> ป้ายสถานะจะขึ้น "OBS ออนไลน์ 1 เครื่อง · WebSocket"</li>
   </ol>
+  <p>เมื่อกด SLOW MOTION แอปจะบันทึก Replay Buffer ใส่คลิปล่าสุดใน <code>Replay Clip</code> ตั้งความเร็วตามที่เลือก สลับไปซีน Replay แล้วกลับซีนเดิมเมื่อจบ รหัสผ่าน WebSocket อยู่ใน URL บนเครื่อง OBS เท่านั้น ไม่ถูกส่งขึ้น Supabase</p>
   <p>ป้ายสถานะในแผงบอกว่าพบ OBS กี่เครื่อง สิทธิ์พอไหม Replay Buffer ทำงานไหม และตอนนี้อยู่ซีนไหน ถ้า Replay Buffer ปิดอยู่ กดปุ่ม <b>เปิด Replay Buffer</b> ได้จากแผง</p>
   <div class="warn">ภาพช้าจะลื่นแค่ไหนขึ้นกับเฟรมเรตของกล้อง กล้อง 30 fps เล่นที่ 50% จะดูกระตุก ควรใช้ 60 fps ขึ้นไป และทดลองกับเครื่อง OBS จริงก่อนใช้ในงาน</div>
 </section>

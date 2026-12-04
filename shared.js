@@ -142,7 +142,7 @@ const SP={
 };
 
 /* ---------- slow-motion replay graphic (full-screen layer, every sport) ---------- */
-const REPLAY_D={obs:false,speed:50,dur:8,scene:'Replay',back:true,hideBug:true};
+const REPLAY_D={obs:false,speed:50,dur:8,scene:'Replay',clip:'Replay Clip',back:true,hideBug:true};
 const rpActive=s=>{const r=s&&s.replay;return !!(r&&r.on&&r.ms>0&&now()>=r.at&&now()<r.at+r.ms)};
 const rpScore=(s,c)=>{const h=esc(c.teams.home.code),a=esc(c.teams.away.code);
   if('runs' in s)return `${esc(c.teams[s.bat].code)} ${s.runs}-${s.wk}`;

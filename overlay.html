@@ -55,9 +55,48 @@ function paint(){
 /* ---------- OBS control (only inside OBS, with Browser Source page permissions) ---------- */
 const O=window.obsstudio||null;
 let level=-1,rbOn=null,scene='',lastRp=undefined,lastCmd=undefined,backScene='',rpT=null,presence=null;
+/* ---------- obs-websocket (v5) on this machine: ?obspw=<password>[&obsport=4455] ---------- */
+const wsPw=q.get('obspw'),wsPort=(q.get('obsport')||'4455').replace(/\D/g,'')||'4455';
+let ws=null,wsOk=false,reqId=0;const pend={},savedWait=[];
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function wsConnect(){
+  if(wsPw===null)return;
+  try{ws=new WebSocket('ws://127.0.0.1:'+wsPort)}catch(e){return}
+  ws.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.op===0){let authentication;const a=m.d&&m.d.authentication;
+      if(a)authentication=await sha((await sha(wsPw+a.salt))+a.challenge);
+      ws.send(JSON.stringify({op:1,d:{rpcVersion:1,authentication,eventSubscriptions:4|64}}))}
+    else if(m.op===2){wsOk=true;report()}
+    else if(m.op===7){const p=pend[m.d.requestId];if(p){delete pend[m.d.requestId];m.d.requestStatus.result?p.res(m.d.responseData||{}):p.rej(new Error(m.d.requestStatus.comment||'error'))}}
+    else if(m.op===5){const t=m.d.eventType;
+      if(t==='ReplayBufferSaved')savedWait.splice(0).forEach(f=>f(m.d.eventData&&m.d.eventData.savedReplayPath||''));
+      if(t==='CurrentProgramSceneChanged'||t==='ReplayBufferStateChanged')report()}};
+  ws.onclose=()=>{const was=wsOk;wsOk=false;if(was)report();setTimeout(wsConnect,3000)};
+  ws.onerror=()=>{};
+}
+function req(type,data){return new Promise((res,rej)=>{if(!wsOk)return rej(new Error('no ws'));const id='r'+(++reqId);pend[id]={res,rej};
+  ws.send(JSON.stringify({op:6,d:{requestType:type,requestId:id,requestData:data||{}}}));setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error('timeout'))}},5000)})}
+async function wsInfo(){let rb=null,sc='';
+  try{rb=!!(await req('GetReplayBufferStatus')).outputActive}catch(e){}
+  try{const r=await req('GetCurrentProgramScene');sc=r.currentProgramSceneName||r.sceneName||''}catch(e){}
+  return{obs:true,ws:true,level:5,rb,scene:sc}}
+async function wsReplay(rp,c){
+  const clip=(c.clip||'Replay Clip').trim(),target=(c.scene||'Replay').trim();
+  try{const r=await req('GetCurrentProgramScene');const n=r.currentProgramSceneName||r.sceneName;if(n&&n!==target)backScene=n}catch(e){}
+  let path='';
+  if(rp.save){const saved=new Promise(r=>{savedWait.push(r);setTimeout(()=>r(''),5000)});try{await req('SaveReplayBuffer')}catch(e){}path=await saved}
+  if(!path)try{path=(await req('GetLastReplayBufferReplay')).savedReplayPath||''}catch(e){}
+  if(path)try{await req('SetInputSettings',{inputName:clip,inputSettings:{is_local_file:true,local_file:path,speed_percent:Number(rp.speed)||50,looping:false,restart_on_activate:true}})}catch(e){}
+  try{await req('SetCurrentProgramScene',{sceneName:target})}catch(e){}
+  try{await req('TriggerMediaInputAction',{inputName:clip,mediaAction:'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART'})}catch(e){}
+  clearTimeout(rpT);
+  if(c.back!==false)rpT=setTimeout(()=>{if(backScene)req('SetCurrentProgramScene',{sceneName:backScene}).catch(()=>{})},Math.max(1000,rp.at+rp.ms-SBX.now()));
+}
+
 /* OBS only answers calls its page permission allows; an unanswered call must not block the report */
 const ask=(fn,map,dflt)=>new Promise(r=>{const t=setTimeout(()=>r(dflt),800);try{if(typeof O[fn]!=='function'){clearTimeout(t);return r(dflt)}O[fn](v=>{clearTimeout(t);r(map(v))})}catch(e){clearTimeout(t);r(dflt)}});
 function obsInfo(){
+  if(wsOk)return wsInfo();
   if(!O)return Promise.resolve({obs:false});
   const lv=ask('getControlLevel',v=>Number(v),-1);
   const st=ask('getStatus',v=>v||{},{});
@@ -80,18 +119,21 @@ function startReplay(rp,c){
       else go();})}catch(e){}
   });
 }
-function stopReplay(){clearTimeout(rpT);if(backScene)try{O.setCurrentScene(backScene)}catch(e){}report()}
+function stopReplay(){clearTimeout(rpT);if(backScene){if(wsOk)req('SetCurrentProgramScene',{sceneName:backScene}).catch(()=>{});else try{O.setCurrentScene(backScene)}catch(e){}}report()}
+const canCtl=()=>wsOk||!!O;
+const doReplay=(rp,c)=>wsOk?wsReplay(rp,c):startReplay(rp,c);
 function handleObs(){
   if(!state||!cfg)return;
   const rp=state.replay,cmd=state.obsCmd,c=cfg.replay||{};
   const fresh=x=>x&&SBX.now()-x.at<4000;
   if(rp&&rp.id){const key=rp.id+':'+rp.on;
-    if(lastRp!==undefined&&key!==lastRp&&O&&c.obs){if(rp.on&&fresh(rp))startReplay(rp,c);else if(!rp.on)stopReplay()}
-    else if(lastRp===undefined&&O&&c.obs&&rp.on&&fresh(rp))startReplay(rp,c);
+    if(lastRp!==undefined&&key!==lastRp&&canCtl()&&c.obs){if(rp.on&&fresh(rp))doReplay(rp,c);else if(!rp.on)stopReplay()}
+    else if(lastRp===undefined&&canCtl()&&c.obs&&rp.on&&fresh(rp))doReplay(rp,c);
     lastRp=key}
   else if(lastRp===undefined)lastRp=null;
-  if(cmd&&cmd.id){if(lastCmd!==undefined&&cmd.id!==lastCmd&&O&&c.obs&&fresh(cmd)){
-      try{if(cmd.type==='rbstart')O.startReplayBuffer();if(cmd.type==='rbstop')O.stopReplayBuffer()}catch(e){}setTimeout(report,1500)}
+  if(cmd&&cmd.id){if(lastCmd!==undefined&&cmd.id!==lastCmd&&canCtl()&&c.obs&&fresh(cmd)){
+      if(wsOk){req(cmd.type==='rbstop'?'StopReplayBuffer':'StartReplayBuffer').catch(()=>{})}
+      else try{if(cmd.type==='rbstart')O.startReplayBuffer();if(cmd.type==='rbstop')O.stopReplayBuffer()}catch(e){}setTimeout(report,1500)}
     lastCmd=cmd.id}
   else if(lastCmd===undefined)lastCmd=null;
 }
@@ -128,6 +170,7 @@ else{
   presence=db.channel('obs-'+id,{config:{presence:{key:Math.random().toString(36).slice(2),enabled:true}}});
   presence.subscribe(st=>{if(st==='SUBSCRIBED'){joined=true;presence.track({obs:!!O,level:-1,rb:null,scene:'',t:Date.now()});report()}});
   const rep=setInterval(report,5000);
+  wsConnect();
   if(O)for(const ev of ['obsSceneChanged','obsReplaybufferStarted','obsReplaybufferStopped','obsReplaybufferSaved'])document.addEventListener(ev,()=>report());
 }
 }

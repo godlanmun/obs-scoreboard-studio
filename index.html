@@ -218,7 +218,8 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 .rpanel .mini{min-height:34px;font-size:13px;padding:0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:34px}
 .chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border-radius:999px;padding:5px 14px;font-size:14px}.chip i{width:10px;height:10px;border-radius:50%}
-.rpf3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rpf3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.rpf3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rpf3{grid-template-columns:1fr}}
 .rpanel .fl1{color:#c9c3e8}
 .rpanel input[type=number],.rpanel input[type=text]{background:#ffffff10;border-color:#ffffff30;color:#fff}
@@ -393,7 +394,8 @@ function renderCtl(){
     <div class="rpr"><div class="chips" id="rpChips"></div>
       <div class="rpf3"><div class="fl1">ความเร็ว<span class="seg">${seg}</span></div>
         <label class="fl1">ความยาวรีเพลย์ (วินาที)<input type="number" min="3" max="30" data-rp="dur" value="${esc(rc.dur)}"></label>
-        <label class="fl1">ชื่อซีนรีเพลย์ใน OBS<input type="text" maxlength="40" data-rp="scene" value="${esc(rc.scene)}"></label></div>
+        <label class="fl1">ชื่อซีนรีเพลย์ใน OBS<input type="text" maxlength="40" data-rp="scene" value="${esc(rc.scene)}"></label>
+        <label class="fl1">ชื่อ Media Source ที่เล่นคลิป<input type="text" maxlength="40" data-rp="clip" value="${esc(rc.clip||'Replay Clip')}"></label></div>
       <div class="rpchk"><label class="chk"><input type="checkbox" data-rp="obs" ${rc.obs?'checked':''}> ให้ OBS บันทึกรีเพลย์และสลับซีนอัตโนมัติ</label>
         <label class="chk"><input type="checkbox" data-rp="graphic" ${rl&&rl.on!==false?'checked':''}> แสดงกราฟิก "SLOW MOTION REPLAY"</label>
         <label class="chk"><input type="checkbox" data-rp="hideBug" ${rc.hideBug!==false?'checked':''}> ซ่อนกราฟิกอื่นระหว่างรีเพลย์</label>
@@ -489,8 +491,8 @@ function updateReplay(s){
   else if(!link)h=chip('#c0392b','เชื่อมต่อช่องก่อน จึงจะสั่ง OBS ได้');
   else{const obs=obsPeers.filter(p=>p.obs),web=obsPeers.length-obs.length;
     if(!obs.length)h=web?chip('#e0a020','พบหน้า Overlay '+web+' หน้า แต่เปิดในเบราว์เซอร์ ไม่ใช่ใน OBS'):chip('#c0392b','ยังไม่พบหน้า Overlay ของช่องนี้ใน OBS: เช็ก URL แล้วกด Refresh ที่ Browser Source');
-    else{h=chip('#2e9e57','OBS ออนไลน์ '+obs.length+' เครื่อง');
-      h+=obs.some(p=>p.level<4)?chip('#e0a020',obs.some(p=>p.level<0)?'OBS ไม่ตอบคำสั่ง: ตั้ง Page permissions ของ Browser Source':'สิทธิ์ Browser Source ไม่พอ: ตั้ง Page permissions เป็น Advanced'):'';
+    else{h=chip('#2e9e57','OBS ออนไลน์ '+obs.length+' เครื่อง'+(obs.some(p=>p.ws)?' · WebSocket':''));
+      h+=obs.some(p=>!p.ws&&p.level<4)?chip('#e0a020',obs.some(p=>p.level<0)?'OBS ไม่ตอบคำสั่ง: ตั้ง Page permissions ของ Browser Source':'สิทธิ์ Browser Source ไม่พอ: ตั้ง Page permissions เป็น Advanced'):'';
       h+=obs.some(p=>p.rb===false)?chip('#e0a020','Replay Buffer ปิดอยู่')+'<button class="mini" data-a="rbstart">เปิด Replay Buffer</button>':(obs.some(p=>p.rb)?chip('#2e9e57','Replay Buffer กำลังบันทึก'):'');
       const sc=obs.find(p=>p.scene)?.scene;if(sc)h+=chip('#e3bd45','ซีนปัจจุบัน: '+sc)}}
   if(ch.innerHTML!==h)ch.innerHTML=h;
@@ -503,7 +505,8 @@ function watchObs(){
   presenceCh.on('presence',{event:'sync'},()=>{const st=presenceCh.presenceState();obsPeers=Object.values(st).map(a=>a[a.length-1]).filter(Boolean)}).subscribe();
 }
 function newReplay(save){const rc=cfg().replay||REPLAY_D,dur=Math.min(30,Math.max(3,Number(rc.dur)||8)),speed=Number(rc.speed)||50;
-  return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now(),on:true,save,dur,speed,ms:Math.round(dur*1000*100/speed)}}
+  /* with OBS control the clip needs about a second to save, so the graphic starts a little later */
+  return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now()+(save&&rc.obs?1200:0),on:true,save,dur,speed,ms:Math.round(dur*1000*100/speed)}}
 
 /* ---------- game actions ---------- */
 const UNDO={};
@@ -585,7 +588,7 @@ $('#ctl').addEventListener('change',e=>{const k=e.target.dataset.rp;if(!k)return
   if(k==='graphic'){cfg().layers.replay.on=t.checked;place();renderList()}
   else if(t.type==='checkbox')rc[k]=t.checked;
   else if(k==='dur')rc.dur=Math.min(30,Math.max(3,Math.round(Number(t.value)||8)));
-  else rc[k]=t.value.trim()||'Replay';
+  else rc[k]=t.value.trim()||(k==='clip'?'Replay Clip':'Replay');
   save();updateConsole()});
 const CONFIRM={rstBtn:['Reset Score · เริ่มแข่งใหม่','กดอีกครั้งเพื่อยืนยัน: ล้างคะแนนทั้งหมด'],rsBtn:['รีเซ็ตการตั้งค่าทั้งหมด','กดอีกครั้งเพื่อยืนยัน: คืนค่าการตั้งค่า']};
 const confT={};
