@@ -314,6 +314,7 @@ function ckAct(a,v,s,r){
     case 'ckbye':s.runs+=n;{const odd=n%2===1;deliver(n+'b',true);if(odd)swap()}break;
     case 'ckw':{const k=s.sk;s.wk++;s.bw++;s['bb'+k]++;deliver('W',true);s['n'+k]='ผู้ตีคนใหม่';s['r'+k]=0;s['bb'+k]=0;break}
     case 'cksw':swap();break;
+    case 'ckpp':s.pp=!s.pp;break;
     case 'ckbowl':s.bo=s.br=s.bw=0;if(s.overDone){s.over=[];s.overDone=false}break;
     case 'ckinn':if(s.inn===1){s.target=s.runs+1;s.inn=2;s.bat=s.bat==='home'?'away':'home';
       Object.assign(s,{runs:0,wk:0,balls:0,over:[],overDone:false,n1:'ผู้ตีคนที่ 1',r1:0,bb1:0,n2:'ผู้ตีคนที่ 2',r2:0,bb2:0,sk:1,bn:'โบว์เลอร์',bo:0,br:0,bw:0})}break;

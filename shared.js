@@ -122,16 +122,22 @@ const SP={
   teams:{home:{code:'BUU',name:'BURAPHA',rank:''},away:{code:'KU',name:'KASETSART',rank:''}},
   event:{name:'คริกเก็ตมหาวิทยาลัย',info:'T20 · นัดที่ 3'},
   layers:[
-    {id:'bar',name:'แถบคะแนนทีมตี',x:40,y:960,r:(s,c,R)=>{const k=s.bat,o=k==='home'?'away':'home',v=k==='home'?'h':'a';
-      return `<div class="ck" style="--c:var(--${v})"><i></i><span class="lgw">${logo(c,k,56,'var(--'+v+')')}</span><b class="n">${esc(c.teams[k].code)}</b><b class="sc">${s.runs}/${s.wk}</b><span class="ov">${ckOv(s.balls,R.bpo)}<small>OV</small></span><span class="vs">v ${esc(c.teams[o].code)}</span></div>`}},
-    {id:'chase',name:'เป้าหมาย/รันเรต',x:40,y:920,r:(s,c,R)=>`<div class="ckc">${ckLine(s,c,R)}</div>`},
-    {id:'bat',name:'ผู้ตี 2 คน',x:700,y:960,r:s=>{const row=i=>`<div class="${s.sk===i?'on':''}"><b>${esc(s['n'+i])}</b><span>${s['r'+i]} <small>(${s['bb'+i]})</small></span></div>`;return `<div class="ckb">${row(1)}${row(2)}</div>`}},
-    {id:'bowl',name:'โบว์เลอร์',x:1160,y:960,r:(s,c,R)=>`<div class="ckw"><b>${esc(s.bn)}</b><span>${s.bw}-${s.br}</span><small>${ckOv(s.bo,R.bpo)}</small></div>`},
-    {id:'over',name:'ลูกในโอเวอร์นี้',x:1400,y:960,r:s=>`<div class="cko"><em>THIS OVER</em>${(s.over||[]).map(x=>`<i class="${x==='W'?'bw':x==='4'||x==='6'?'b4':/[a-z]/.test(x)?'bx':''}">${esc(x)}</i>`).join('')}</div>`},
-    pos(L_title,40,40),pos(L_lower,40,780,false)],
-  init:()=>({inn:1,bat:'home',target:0,runs:87,wk:2,balls:63,over:['1','4','•'],overDone:false,n1:'#7 สมชาย',r1:34,bb1:25,n2:'#11 ธนกร',r2:12,bb2:14,sk:1,bn:'#9 ปิยะ',bo:15,br:24,bw:1,ln:'#7 สมชาย ใจกล้า',li:'34 รัน จาก 25 ลูก · 4×4 1×6'}),
-  zero:{inn:1,bat:'home',target:0,runs:0,wk:0,balls:0,over:[],overDone:false,r1:0,bb1:0,r2:0,bb2:0,sk:1,bo:0,br:0,bw:0},
-  ctl:[['0 (Dot)','ckr',0],['1','ckr',1],['2','ckr',2],['3','ckr',3],['4','ckr',4],['6','ckr',6],['|'],['Wide','ckwd'],['No-ball','cknb'],['Bye 1','ckbye',1],['Wicket','ckw'],['|'],['สลับผู้ตี','cksw'],['โบว์เลอร์ใหม่','ckbowl'],['จบอินนิ่ง','ckinn'],['ย้อนกลับ 1 ลูก','ckundo']],
+    {id:'board',name:'สกอร์บอร์ดคริกเก็ต (แถบล่าง)',x:40,y:930,r:(s,c,R)=>{
+      const k=s.bat,o=k==='home'?'away':'home',vb=k==='home'?'h':'a',vo=o==='home'?'h':'a';
+      const bt=i=>`<span class="bt">${s.sk===i?'<em>▶</em>':''}<b>${esc(s['n'+i])}</b><span>${s['r'+i]}<small>(${s['bb'+i]})</small></span></span>`;
+      const chips=(s.over||[]).map(x=>`<i class="${x==='W'?'xw':x==='4'||x==='6'?'x4':/[a-z]/.test(x)?'xx':''}">${esc(x.toUpperCase())}</i>`).join('');
+      return `<div class="ckx"><span class="lgc lg1">${logo(c,k,88,'var(--'+vb+')')}</span>
+        <div class="tm" style="--c:var(--${vb})"><b>${esc(c.teams[k].code)}</b><b class="sc">${s.runs}-${s.wk}</b>${s.pp?'<i>P</i>':''}</div>
+        <div class="r1"><b class="ov">${ckOv(s.balls,R.bpo)}</b>${bt(1)}${bt(2)}</div>
+        <div class="bwl"><b>${esc(s.bn)}</b><span>${s.bw}-${s.br}<small>(${ckOv(s.bo,R.bpo)})</small></span></div>
+        <span class="lgc lg2">${logo(c,o,88,'var(--'+vo+')')}</span>
+        <div class="tm2" style="--c:var(--${vo})">${esc(c.teams[o].code)}</div>
+        <div class="mid">${s.inn===2?ckLine(s,c,R):esc(c.event.name)}</div>
+        <div class="to"><em>THIS OVER</em>${chips}</div></div>`}},
+    pos(L_title,40,40,false),pos(L_lower,40,780,false)],
+  init:()=>({pp:false,inn:1,bat:'home',target:0,runs:87,wk:2,balls:63,over:['1','4','•'],overDone:false,n1:'#7 สมชาย',r1:34,bb1:25,n2:'#11 ธนกร',r2:12,bb2:14,sk:1,bn:'#9 ปิยะ',bo:15,br:24,bw:1,ln:'#7 สมชาย ใจกล้า',li:'34 รัน จาก 25 ลูก · 4×4 1×6'}),
+  zero:{pp:false,inn:1,bat:'home',target:0,runs:0,wk:0,balls:0,over:[],overDone:false,r1:0,bb1:0,r2:0,bb2:0,sk:1,bo:0,br:0,bw:0},
+  ctl:[['0 (Dot)','ckr',0],['1','ckr',1],['2','ckr',2],['3','ckr',3],['4','ckr',4],['6','ckr',6],['|'],['Wide','ckwd'],['No-ball','cknb'],['Bye 1','ckbye',1],['Wicket','ckw'],['|'],['สลับผู้ตี','cksw'],['Powerplay เปิด/ปิด','ckpp'],['โบว์เลอร์ใหม่','ckbowl'],['จบอินนิ่ง','ckinn'],['ย้อนกลับ 1 ลูก','ckundo']],
   fields:[['n1','ผู้ตีคนที่ 1'],['n2','ผู้ตีคนที่ 2'],['bn','โบว์เลอร์'],['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]}
 };
 
