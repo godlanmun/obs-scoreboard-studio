@@ -54,6 +54,16 @@ const baseCtl=[['เหย้า +1','hs',1],['เหย้า −1','hs',-1],['
 const baseRules=[['innings','จำนวนอินนิ่ง','n',1,15],['balls','Ball จนได้วอล์ก','n',1,6],['strikes','Strike จนสไตรก์เอาต์','n',1,5],['outs','เอาต์ต่อครึ่งอินนิ่ง','n',1,5]];
 const clockRules=[['dir','การนับเวลา','s',[['down','นับถอยหลัง'],['up','นับขึ้น']]],['periods','จำนวนช่วง (ควอเตอร์/ครึ่ง)','n',1,8],['len','นาทีต่อช่วง','n',1,90],['ot','นาทีต่อเวลาพิเศษ','n',1,30]];
 
+const ckOv=(b,bpo)=>Math.floor(b/bpo)+'.'+(b%bpo);
+function ckLine(s,c,R){
+  const bpo=R.bpo,rr=s.balls?(s.runs/(s.balls/bpo)).toFixed(2):'0.00';
+  if(s.inn===2){const need=s.target-s.runs,left=R.overs*bpo-s.balls,bat=esc(c.teams[s.bat].code);
+    if(need<=0)return `${bat} WON`;
+    if(s.wk>=R.wkts||left<=0)return `TARGET ${s.target} · INNINGS OVER`;
+    return `TARGET ${s.target} · NEED ${need} OFF ${left} BALLS`;}
+  if(s.wk>=R.wkts)return `ALL OUT · ${s.runs}`;
+  return `RUN RATE ${rr} · ${R.overs} OVERS`;
+}
 const SP={
  basketball:{name:'บาสเกตบอล',bg:'bg-basket',clock:true,
   rules:{dir:'down',periods:4,len:10,ot:5,shot:24,shotS:14,bonus:5},
@@ -102,7 +112,23 @@ const SP={
     pos(L_title,40,40),pos(L_lower,40,830,false)],
   init:()=>({hp:11,ap:9,hs:0,as:1,serve:'home',hist:[[21,25]],done:false,ln:'#7 ชัชวาล มั่นคง',li:'ตบ 14 แต้ม · บล็อก 3'}),
   ctl:[['แต้มเหย้า +1','vp','home'],['แต้มเยือน +1','vp','away'],['เหย้า −1','vm','home'],['เยือน −1','vm','away'],['|'],['สลับฝ่ายเสิร์ฟ','serve'],['เริ่มเซตนี้ใหม่','vreset']],
-  fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]}
+  fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]},
+ cricket:{name:'คริกเก็ต',bg:'bg-cricket',
+  rules:{overs:20,bpo:6,wkts:10,extra:1},
+  rf:[['overs','จำนวนโอเวอร์ต่ออินนิ่ง','n',1,50],['bpo','ลูกต่อโอเวอร์','n',4,8],['wkts','วิกเก็ตที่ทำให้หมดอินนิ่ง','n',1,10],['extra','รันจาก Wide/No-ball','n',0,2]],
+  teams:{home:{code:'BUU',name:'BURAPHA',rank:''},away:{code:'KU',name:'KASETSART',rank:''}},
+  event:{name:'คริกเก็ตมหาวิทยาลัย',info:'T20 · นัดที่ 3'},
+  layers:[
+    {id:'bar',name:'แถบคะแนนทีมตี',x:40,y:960,r:(s,c,R)=>{const k=s.bat,o=k==='home'?'away':'home',v=k==='home'?'h':'a';
+      return `<div class="ck" style="--c:var(--${v})"><i></i><span class="lgw">${logo(c,k,56,'var(--'+v+')')}</span><b class="n">${esc(c.teams[k].code)}</b><b class="sc">${s.runs}/${s.wk}</b><span class="ov">${ckOv(s.balls,R.bpo)}<small>OV</small></span><span class="vs">v ${esc(c.teams[o].code)}</span></div>`}},
+    {id:'chase',name:'เป้าหมาย/รันเรต',x:40,y:920,r:(s,c,R)=>`<div class="ckc">${ckLine(s,c,R)}</div>`},
+    {id:'bat',name:'ผู้ตี 2 คน',x:700,y:960,r:s=>{const row=i=>`<div class="${s.sk===i?'on':''}"><b>${esc(s['n'+i])}</b><span>${s['r'+i]} <small>(${s['bb'+i]})</small></span></div>`;return `<div class="ckb">${row(1)}${row(2)}</div>`}},
+    {id:'bowl',name:'โบว์เลอร์',x:1160,y:960,r:(s,c,R)=>`<div class="ckw"><b>${esc(s.bn)}</b><span>${s.bw}-${s.br}</span><small>${ckOv(s.bo,R.bpo)}</small></div>`},
+    {id:'over',name:'ลูกในโอเวอร์นี้',x:1400,y:960,r:s=>`<div class="cko"><em>THIS OVER</em>${(s.over||[]).map(x=>`<i class="${x==='W'?'bw':x==='4'||x==='6'?'b4':/[a-z]/.test(x)?'bx':''}">${esc(x)}</i>`).join('')}</div>`},
+    pos(L_title,40,40),pos(L_lower,40,780,false)],
+  init:()=>({inn:1,bat:'home',target:0,runs:87,wk:2,balls:63,over:['1','4','•'],overDone:false,n1:'#7 สมชาย',r1:34,bb1:25,n2:'#11 ธนกร',r2:12,bb2:14,sk:1,bn:'#9 ปิยะ',bo:15,br:24,bw:1,ln:'#7 สมชาย ใจกล้า',li:'34 รัน จาก 25 ลูก · 4×4 1×6'}),
+  ctl:[['0 (Dot)','ckr',0],['1','ckr',1],['2','ckr',2],['3','ckr',3],['4','ckr',4],['6','ckr',6],['|'],['Wide','ckwd'],['No-ball','cknb'],['Bye 1','ckbye',1],['Wicket','ckw'],['|'],['สลับผู้ตี','cksw'],['โบว์เลอร์ใหม่','ckbowl'],['จบอินนิ่ง','ckinn'],['ย้อนกลับ 1 ลูก','ckundo']],
+  fields:[['n1','ผู้ตีคนที่ 1'],['n2','ผู้ตีคนที่ 2'],['bn','โบว์เลอร์'],['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]}
 };
 
 /* ---------- config + state ---------- */

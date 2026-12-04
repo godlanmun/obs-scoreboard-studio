@@ -55,6 +55,8 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
 .bg-soft{background:linear-gradient(#24356f 0 38%,#e8d23a 38% 40%,#c98a55 40% 52%,#3f8c46 52%)}
 .bg-volley{background:linear-gradient(#0c1020 0 30%,#1b3a8a 30%)}
 .bg-volley::after{content:"";position:absolute;left:300px;top:420px;width:1320px;height:420px;background:linear-gradient(90deg,#d9b98a 0 calc(50% - 5px),#fff 0 calc(50% + 5px),#d9b98a 0);outline:10px solid #fff}
+.bg-cricket{background:radial-gradient(ellipse 820px 520px at 50% 55%,#4f9e46 0 70%,#3b8436 71%),#3b8436}
+.bg-cricket::after{content:"";position:absolute;left:910px;top:330px;width:100px;height:420px;background:#c9b27a;border-radius:6px}
 .bg-clear{background:repeating-conic-gradient(#3a3a3a 0 25%,#2c2c2c 0 50%) 0 0/48px 48px}
 .bg-clear::after{display:none}
 .layer{position:absolute;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none;outline:3px dashed transparent;outline-offset:8px}
@@ -67,7 +69,7 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
 .quick button[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600}
 .quick kbd{font:12px/1 Prompt,sans-serif;opacity:.75;border:1px solid currentColor;border-radius:4px;padding:2px 5px}
 .quick .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
-.mon small{display:block;color:var(--mute);margin-top:8px;font-size:13px}
+.mon>small{display:block;color:var(--mute);margin-top:8px;font-size:13px}
 .trow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:6px;font-size:15px}
 .trow label{display:flex;gap:8px;align-items:center;min-height:44px}
 .trow input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
@@ -290,7 +292,28 @@ function renderColors(){
 }
 
 /* ---------- game actions ---------- */
+const UNDO={};
+function ckAct(a,v,s,r){
+  const n=Number(v)||0,bpo=r.bpo;
+  if(a==='ckundo'){const u=UNDO[sport];if(u&&u.length)ST[sport]=u.pop();return}
+  (UNDO[sport]=UNDO[sport]||[]).push(clone(s));if(UNDO[sport].length>40)UNDO[sport].shift();
+  const swap=()=>{s.sk=s.sk===1?2:1};
+  const deliver=(mark,legal)=>{if(s.overDone){s.over=[];s.overDone=false}s.over.push(mark);
+    if(legal){s.balls++;s.bo++;if(s.balls%bpo===0){s.overDone=true;swap()}}};
+  switch(a){
+    case 'ckr':s.runs+=n;s['r'+s.sk]+=n;s['bb'+s.sk]++;s.br+=n;{const odd=n%2===1;deliver(n?String(n):'•',true);if(odd)swap()}break;
+    case 'ckwd':s.runs+=r.extra;s.br+=r.extra;deliver('wd',false);break;
+    case 'cknb':s.runs+=r.extra;s.br+=r.extra;deliver('nb',false);break;
+    case 'ckbye':s.runs+=n;{const odd=n%2===1;deliver(n+'b',true);if(odd)swap()}break;
+    case 'ckw':{const k=s.sk;s.wk++;s.bw++;s['bb'+k]++;deliver('W',true);s['n'+k]='ผู้ตีคนใหม่';s['r'+k]=0;s['bb'+k]=0;break}
+    case 'cksw':swap();break;
+    case 'ckbowl':s.bo=s.br=s.bw=0;if(s.overDone){s.over=[];s.overDone=false}break;
+    case 'ckinn':if(s.inn===1){s.target=s.runs+1;s.inn=2;s.bat=s.bat==='home'?'away':'home';
+      Object.assign(s,{runs:0,wk:0,balls:0,over:[],overDone:false,n1:'ผู้ตีคนที่ 1',r1:0,bb1:0,n2:'ผู้ตีคนที่ 2',r2:0,bb2:0,sk:1,bn:'โบว์เลอร์',bo:0,br:0,bw:0})}break;
+  }
+}
 function act(a,v){
+  if(a.startsWith('ck')){ckAct(a,v,st(),R());paint();pushState();renderCtl();return}
   const s=st(),r=R(),n=Number(v)||0;
   const nextHalf=()=>{if(s.top)s.top=false;else{s.top=true;s.inning++}s.b=s.st=s.o=0;s.bases=[0,0,0]};
   const out=()=>{s.o++;s.b=s.st=0;if(s.o>=r.outs){s.o=0;nextHalf()}};
