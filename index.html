@@ -487,10 +487,10 @@ function updateReplay(s){
   const chip=(c,t)=>`<span class="chip"><i style="background:${c}"></i>${esc(t)}</span>`;let h='';
   if(!rc.obs)h=chip('#9aa0a6','โหมดกราฟิกอย่างเดียว: ไม่สั่ง OBS');
   else if(!link)h=chip('#c0392b','เชื่อมต่อช่องก่อน จึงจะสั่ง OBS ได้');
-  else{const obs=obsPeers.filter(p=>p.obs);
-    if(!obs.length)h=chip('#c0392b','ยังไม่พบ OBS ที่เปิดหน้า Overlay ของช่องนี้');
+  else{const obs=obsPeers.filter(p=>p.obs),web=obsPeers.length-obs.length;
+    if(!obs.length)h=web?chip('#e0a020','พบหน้า Overlay '+web+' หน้า แต่เปิดในเบราว์เซอร์ ไม่ใช่ใน OBS'):chip('#c0392b','ยังไม่พบหน้า Overlay ของช่องนี้ใน OBS: เช็ก URL แล้วกด Refresh ที่ Browser Source');
     else{h=chip('#2e9e57','OBS ออนไลน์ '+obs.length+' เครื่อง');
-      h+=obs.some(p=>p.level>=0&&p.level<4)?chip('#e0a020','สิทธิ์ Browser Source ไม่พอ: ตั้ง Page permissions เป็น Advanced'):'';
+      h+=obs.some(p=>p.level<4)?chip('#e0a020',obs.some(p=>p.level<0)?'OBS ไม่ตอบคำสั่ง: ตั้ง Page permissions ของ Browser Source':'สิทธิ์ Browser Source ไม่พอ: ตั้ง Page permissions เป็น Advanced'):'';
       h+=obs.some(p=>p.rb===false)?chip('#e0a020','Replay Buffer ปิดอยู่')+'<button class="mini" data-a="rbstart">เปิด Replay Buffer</button>':(obs.some(p=>p.rb)?chip('#2e9e57','Replay Buffer กำลังบันทึก'):'');
       const sc=obs.find(p=>p.scene)?.scene;if(sc)h+=chip('#e3bd45','ซีนปัจจุบัน: '+sc)}}
   if(ch.innerHTML!==h)ch.innerHTML=h;

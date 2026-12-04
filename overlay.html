@@ -55,14 +55,17 @@ function paint(){
 /* ---------- OBS control (only inside OBS, with Browser Source page permissions) ---------- */
 const O=window.obsstudio||null;
 let level=-1,rbOn=null,scene='',lastRp=undefined,lastCmd=undefined,backScene='',rpT=null,presence=null;
+/* OBS only answers calls its page permission allows; an unanswered call must not block the report */
+const ask=(fn,map,dflt)=>new Promise(r=>{const t=setTimeout(()=>r(dflt),800);try{if(typeof O[fn]!=='function'){clearTimeout(t);return r(dflt)}O[fn](v=>{clearTimeout(t);r(map(v))})}catch(e){clearTimeout(t);r(dflt)}});
 function obsInfo(){
   if(!O)return Promise.resolve({obs:false});
-  const lv=new Promise(r=>{try{O.getControlLevel?O.getControlLevel(v=>r(Number(v))):r(-1)}catch(e){r(-1)}});
-  const st=new Promise(r=>{try{O.getStatus?O.getStatus(v=>r(v||{})):r({})}catch(e){r({})}});
-  const sc=new Promise(r=>{try{O.getCurrentScene?O.getCurrentScene(v=>r(v&&v.name||'')):r('')}catch(e){r('')}});
+  const lv=ask('getControlLevel',v=>Number(v),-1);
+  const st=ask('getStatus',v=>v||{},{});
+  const sc=ask('getCurrentScene',v=>v&&v.name||'','');
   return Promise.all([lv,st,sc]).then(([l,st,sc])=>{level=l;rbOn=st.replaybuffer??null;scene=sc;return{obs:true,level:l,rb:rbOn,scene:sc}});
 }
-function report(){if(presence)obsInfo().then(info=>presence.track({...info,t:Date.now()})).catch(()=>{})}
+let joined=false;
+function report(){if(presence&&joined)obsInfo().then(info=>presence.track({...info,t:Date.now()})).catch(()=>{})}
 function pickScene(c,speed,cb){
   const want=(c.scene||'Replay').trim(),alt=want+' '+speed;
   try{O.getScenes(list=>cb((list||[]).includes(alt)?alt:want))}catch(e){cb(want)}
@@ -123,7 +126,7 @@ else{
   const ticker=setInterval(paint,100);
   const resync=setInterval(()=>SBX.syncClock(),300000);
   presence=db.channel('obs-'+id,{config:{presence:{key:Math.random().toString(36).slice(2)}}});
-  presence.subscribe(st=>{if(st==='SUBSCRIBED')report()});
+  presence.subscribe(st=>{if(st==='SUBSCRIBED'){joined=true;presence.track({obs:!!O,level:-1,rb:null,scene:'',t:Date.now()});report()}});
   const rep=setInterval(report,5000);
   if(O)for(const ev of ['obsSceneChanged','obsReplaybufferStarted','obsReplaybufferStopped','obsReplaybufferSaved'])document.addEventListener(ev,()=>report());
 }
