@@ -155,12 +155,60 @@ details.sty[open]{display:grid}details.sty summary{cursor:pointer;font-weight:60
 .dang{color:#c0392b!important;border-color:#c0392b88!important}
 textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 </style>
+<style>
+.ctlband{padding-top:14px;padding-bottom:0}
+.ctlcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ctlcard>h2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ctlcard>h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.console{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.console{grid-template-columns:1fr}.console .mid{order:-1}}
+.pad{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.pad h3{margin:0;padding:12px 16px;background:var(--tc);color:var(--tf);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px}
+.pad .big{font:800 52px/1 'Barlow Condensed',Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.pb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+.pb button{justify-content:center}
+.pb .plus{min-height:72px;font:800 30px/1 'Barlow Condensed',Prompt,sans-serif;background:var(--tc);color:var(--tf);border:0;box-shadow:inset 0 -4px 0 #0003}
+.pb .plus:active{transform:translateY(2px);box-shadow:none}
+.pb .w2{grid-column:span 2}.pb .w3{grid-column:1/-1}
+.pb .minus{min-height:48px;font-weight:600}
+.mid{display:grid;gap:10px}
+.clk{background:#15171b;color:#fff;border-radius:14px;padding:12px 14px;text-align:center}
+.clk .per{color:#e3bd45;font-weight:600;font-size:15px;min-height:22px}
+.clk .t{font:700 58px/1.05 'Barlow Condensed',Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.clk .shotc{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:8px;background:#ff4d3d;font:700 22px 'Barlow Condensed',Prompt}
+.go{width:100%;min-height:68px;justify-content:center;font-size:22px;font-weight:700;background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;border-radius:14px}
+.go.run{background:#c0392b!important;border-color:#c0392b!important}
+.mid .btns button,.ckpanel .btns button{flex:1 1 auto;justify-content:center}
+.cnt3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cnt3 button{min-height:64px;flex-direction:column;justify-content:center;gap:2px;font-weight:700;line-height:1.1}
+.cnt3 button i{font-style:normal;font-size:14px;letter-spacing:2px}
+.cnt3 .bb{border-color:#2e9e57;color:#2e9e57}.cnt3 .bs{border-color:#c99a12;color:#b8890b}.cnt3 .bo{border-color:#c0392b;color:#c0392b}
+.dia{position:relative;height:150px}
+.dia .bz{position:absolute;width:62px;height:62px;min-height:0;padding:0;justify-content:center;transform:rotate(45deg);border-radius:8px;font-weight:700}
+.dia .bz span{transform:rotate(-45deg)}
+.dia .b2{left:calc(50% - 31px);top:4px}.dia .b3{left:calc(50% - 98px);top:72px}.dia .b1{left:calc(50% + 36px);top:72px}
+.dia .bz.on{background:var(--gold);border-color:var(--gold);color:#16130a}
+.go2{background:var(--gold)!important;border-color:var(--gold)!important;color:#16130a!important;font-weight:700}
+.ckpanel{display:grid;gap:12px}
+.runs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.runs button{min-height:78px;justify-content:center;font:800 34px/1 'Barlow Condensed',Prompt,sans-serif;background:#1d2a4a;border-color:#1d2a4a;color:#fff;box-shadow:inset 0 -4px 0 #0004}
+.runs button.r46{background:#2e9e57;border-color:#2e9e57}
+@media(max-width:600px){.runs{grid-template-columns:repeat(3,1fr)}}
+.ext button{min-height:56px;font-weight:600}
+.ext .wk{background:#c0392b;border-color:#c0392b;color:#fff}
+.ext .xx{border-color:#e0a020}
+.ckpanel .on{background:var(--gold);border-color:var(--gold);color:#16130a}
+.mgmt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
+</style>
+<section class="band ctlband">
+  <div class="ctlcard"><h2>ควบคุมเกม <small id="ctlHint"></small></h2><div id="ctl"></div></div>
+</section>
+
 <section class="band grid">
   <div class="card"><h2>ทีม โลโก้ และชื่อรายการ</h2><div id="teams"></div>
     <p class="hint">รองรับ PNG, SVG, JPG และ WebP ระบบจะย่อโลโก้เหลือ 240 px โดยคงพื้นโปร่งใสไว้ ไฟล์ PNG หรือ SVG ที่พื้นใสจะดูดีที่สุด</p></div>
   <div class="card"><h2>กติกาและเวลาการแข่งขัน</h2><div id="rules"></div>
     <p class="hint">ค่าใหม่จะเริ่มใช้เมื่อขึ้นช่วงถัดไป หรือเมื่อกด "รีเซ็ตเกมตามกติกานี้"</p></div>
-  <div class="card"><h2>ควบคุมเกม (ทดสอบ)</h2><div class="ctl" id="ctl"></div></div>
   <div class="card"><h2>เลเยอร์ (บนสุดอยู่ด้านบน)</h2><ul id="layers"></ul>
     <div id="insp"></div>
     <div class="btns" style="margin-top:12px"><button data-add="text">+ ข้อความ</button><button data-add="image">+ รูป/สปอนเซอร์</button><button data-add="ticker">+ ข้อความวิ่ง</button></div>
@@ -194,6 +242,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 <script>
 {
 const $=s=>document.querySelector(s);
+const {clockTxt,perLabel}=SBX;
 const {esc,pad,PRESETS,CK,ms,freeze,go,startPeriod,logo,SP,defLayers,FONTS,okImg,CUSTOM,custLayer,clone,defCfg,mergeCfg,now}=SBX;
 const KEY='sbStudio2';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -233,6 +282,7 @@ function paint(){
   const s=st(),c=cfg(),r=R();
   const all=allLayers();
   for(const el of layersEls()){const l=all.find(x=>x.id===el.dataset.id);if(!l)continue;const h=l.r(s,c,r);if(cache[l.id]!==h){el.innerHTML=h;cache[l.id]=h}}
+  updateConsole();
 }
 function build(){
   stage.innerHTML=allLayers().map(l=>`<div class="layer" data-id="${l.id}"></div>`).join('');
@@ -262,12 +312,46 @@ function renderRules(){
     :`<label>${n}<input type="number" inputmode="numeric" min="${a}" max="${b}" data-r="${k}" value="${r[k]}"></label>`).join('')}</div>
     <div class="btns" style="margin-top:12px"><button data-a="newgame">เริ่มเกมใหม่ตามกติกานี้ (คะแนนเป็น 0)</button><button data-a="defrules">คืนค่ากติกามาตรฐาน</button></div>`;
 }
+const onCol=h=>{const n=parseInt(String(h||'#000000').slice(1),16)||0;return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255>0.62?'#111':'#fff'};
+const btn=(n,a,v,cls='')=>`<button class="${cls}" data-a="${a}" data-v="${v??''}">${n}</button>`;
 function renderCtl(){
-  const s=st(),d=SP[sport];
-  const groups=[[]];d.ctl.forEach(c=>c[0]==='|'?groups.push([]):groups.at(-1).push(c));
-  $('#ctl').innerHTML=`<div class="btns"><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>`+groups.map(g=>`<div class="btns">${g.map(([n,a,v])=>`<button data-a="${a}" data-v="${v??''}" class="${a==='clock'&&s.clock.run?'gold':''}">${n}</button>`).join('')}</div>`).join('')+
-    (d.clock?`<div class="setclk"><input type="text" id="setT" placeholder="mm:ss" aria-label="ตั้งเวลา mm:ss"><button data-a="setclock">ตั้งเวลา</button></div>`:'')+
-    `<div class="fld">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`;
+  const s=st(),d=SP[sport],c=cfg(),t=c.theme;
+  const pad=k=>{const h=k==='home',col=t[h?'h':'a'],sc=h?'hs':'as';let b;
+    if(sport==='basketball')b=btn('+1',sc,1,'plus')+btn('+2',sc,2,'plus')+btn('+3',sc,3,'plus')+btn('−1',sc,-1,'minus')+btn('ฟาวล์ +1',h?'hf':'af','','minus w2');
+    else if(sport==='volleyball')b=btn('+1 แต้ม','vp',k,'plus w2')+btn('−1','vm',k,'minus');
+    else b=btn('+1',sc,1,'plus w2')+btn('−1',sc,-1,'minus');
+    return `<div class="pad" style="--tc:${esc(col)};--tf:${onCol(col)}"><h3><span>${h?'เหย้า':'เยือน'} · ${esc(c.teams[k].code)}</span><b class="big" data-sc="${k}"></b></h3><div class="pb">${b}</div></div>`};
+  const clk=`<div class="clk"><div class="per" id="cPer"></div><div class="t" id="cT"></div>${d.clock&&s.shot&&R().shot?'<div class="shotc" id="cShot"></div>':''}</div>`;
+  let mid='';
+  if(d.clock)mid=clk+`<button class="go" id="goBtn" data-a="clock"></button>
+    <div class="btns">${btn('ช่วงถัดไป ›','period')}${sport==='basketball'?btn('Shot เต็ม','shot','full')+btn('Shot สั้น','shot','short')+btn('ล้างฟาวล์','fr'):''}${sport==='football'?btn('ทดเวลา +1','added',1)+btn('ทดเวลา −1','added',-1):''}</div>
+    <div class="setclk"><input type="text" id="setT" placeholder="mm:ss" aria-label="ตั้งเวลา mm:ss"><button data-a="setclock">ตั้งเวลา</button></div>`;
+  else if(sport==='baseball'||sport==='softball')mid=clk+`<div class="cnt3">${btn('Ball<i id="cB"></i>','b','','bb')}${btn('Strike<i id="cS"></i>','st','','bs')}${btn('Out<i id="cO"></i>','o','','bo')}</div>
+    <div class="dia" aria-label="ฐาน">${btn('<span>2</span>','base',1,'bz b2')}${btn('<span>3</span>','base',2,'bz b3')}${btn('<span>1</span>','base',0,'bz b1')}</div>
+    <div class="btns">${btn('ครึ่งอินนิ่งถัดไป ›','half','','go2')}${btn('ล้างฐาน','bclr')}</div>`;
+  else if(sport==='volleyball')mid=clk+`<div class="btns">${btn('สลับฝ่ายเสิร์ฟ','serve')}${btn('เริ่มเซตนี้ใหม่','vreset')}</div>`;
+  const body=sport==='cricket'
+    ?`<div class="ckpanel">${clk}<div class="runs">${[0,1,2,3,4,6].map(n=>btn(n===0?'0 •':String(n),'ckr',n,n===4||n===6?'r46':'')).join('')}</div>
+      <div class="btns ext">${btn('Wide','ckwd','','xx')}${btn('No-ball','cknb','','xx')}${btn('Bye 1','ckbye',1)}${btn('Wicket','ckw','','wk')}</div>
+      <div class="btns">${btn('สลับผู้ตี','cksw')}${btn('Powerplay','ckpp','','pp')}${btn('โบว์เลอร์ใหม่','ckbowl')}${btn('จบอินนิ่ง','ckinn')}${btn('↶ ย้อนกลับ 1 ลูก','ckundo')}</div></div>`
+    :`<div class="console">${pad('home')}<div class="mid">${mid}</div>${pad('away')}</div>`;
+  $('#ctl').innerHTML=body+(d.fields.length?`<div class="fld" style="margin-top:14px">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`:'')+
+    `<div class="mgmt"><span>จัดการแมตช์: กดก่อนเริ่มแมตช์ใหม่ทุกครั้ง</span><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>`;
+  $('#ctlHint').textContent=d.clock?'ปุ่มลัด: Space = เริ่ม/หยุดเวลา':'';
+  updateConsole();
+}
+function updateConsole(){
+  const s=st(),r=R(),box=$('#ctl');if(!box||!box.firstChild)return;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
+  box.querySelectorAll('[data-sc]').forEach(e=>{const h=e.dataset.sc==='home',v=String(sport==='volleyball'?s[h?'hp':'ap']:s[h?'hs':'as']);if(e.textContent!==v)e.textContent=v});
+  if(SP[sport].clock){set('cT',clockTxt(s));set('cPer',perLabel(sport,r,s.period));if(s.shot)set('cShot','SHOT '+Math.ceil(ms(s.shot)/1000));
+    const g=$('#goBtn');if(g){g.classList.toggle('run',s.clock.run);const tx=s.clock.run?'■ หยุดเวลา':'▶ เริ่มเวลา';if(g.textContent!==tx)g.textContent=tx}}
+  else if(sport==='volleyball'){set('cPer','เซตที่ '+(s.hs+s.as+(s.done?0:1))+(s.done?' · จบแมตช์':''));set('cT','เซต '+s.hs+' – '+s.as)}
+  else if(sport==='cricket'){const bpo=r.bpo;set('cPer','อินนิ่ง '+s.inn+' · '+cfg().teams[s.bat].code+' ตี'+(s.inn===2?' · เป้า '+s.target:''));set('cT',s.runs+'-'+s.wk+'  ('+Math.floor(s.balls/bpo)+'.'+(s.balls%bpo)+')');
+    box.querySelector('.pp')?.classList.toggle('on',!!s.pp)}
+  else{set('cPer',(s.top?'▲ ต้น':'▼ ท้าย')+'อินนิ่ง');set('cT',String(s.inning));
+    const dots=(n,m)=>'●'.repeat(Math.min(n,m))+'○'.repeat(Math.max(0,m-n));set('cB',dots(s.b,r.balls-1));set('cS',dots(s.st,r.strikes-1));set('cO',dots(s.o,r.outs-1));
+    box.querySelectorAll('.bz').forEach(e=>e.classList.toggle('on',!!s.bases[Number(e.dataset.v)]))}
 }
 function renderList(){
   const L=cfg().layers,all=allLayers(),sorted=all.slice().sort((a,b)=>L[b.id].z-L[a.id].z);
@@ -400,13 +484,13 @@ $('#ctl').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;s
 $('#rules').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;const f=SP[sport].rf.find(x=>x[0]===k);
   let v=e.target.value;if(f[2]==='n'){v=Math.min(f[4],Math.max(f[3],Math.round(Number(v)||f[3])));e.target.value=v}
   R()[k]=v;save();paint()});
-$('#teams').addEventListener('input',e=>{const p=e.target.dataset.t;if(!p)return;const[a,b,c]=p.split('.');const o=c?cfg()[a][b]:cfg()[a];let v=e.target.value;if((c||b)==='code')v=v.toUpperCase();o[c||b]=v;paint();save()});
+$('#teams').addEventListener('input',e=>{const p=e.target.dataset.t;if(!p)return;const[a,b,c]=p.split('.');const o=c?cfg()[a][b]:cfg()[a];let v=e.target.value;if((c||b)==='code')v=v.toUpperCase();o[c||b]=v;paint();save();if((c||b)==='code')renderCtl()});
 $('#teams').addEventListener('change',e=>{const k=e.target.dataset.logo;if(!k||!e.target.files[0])return;
   readLogo(e.target.files[0],d=>{if(!d){$('#warn').textContent='อ่านไฟล์ภาพนี้ไม่ได้ ลองใช้ PNG หรือ SVG';return}cfg().logos[k]=d;renderTeams();paint();save()})});
 $('#teams').addEventListener('click',e=>{const k=e.target.closest('[data-dl]')?.dataset.dl;if(!k)return;cfg().logos[k]='';renderTeams();paint();save()});
 $('#colors').addEventListener('input',e=>{const k=e.target.dataset.ck;if(!k)return;cfg().theme[k]=e.target.value;applyTheme();save()});
-$('#colors').addEventListener('change',()=>renderTeams());
-$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;cfg().theme={...PRESETS[b.dataset.pre]};applyTheme();renderColors();renderTeams();save()});
+$('#colors').addEventListener('change',()=>{renderTeams();renderCtl()});
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;cfg().theme={...PRESETS[b.dataset.pre]};applyTheme();renderColors();renderTeams();renderCtl();save()});
 function toggleLayer(id,on){const L=cfg().layers[id];if(!L)return;L.on=on??!L.on;place();renderList();save()}
 $('#layers').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const id=li.dataset.id,L=cfg().layers;
   if(e.target.closest('[data-tog]')){toggleLayer(id);return}
@@ -471,6 +555,7 @@ stage.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(/INPUT|BUTTON|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'&&SP[sport].clock){e.preventDefault();act('clock');return}
   if(/^[1-9]$/.test(e.key)){const l=allLayers()[Number(e.key)-1];if(l){e.preventDefault();toggleLayer(l.id)}return}
   if(!sel)return;const st=e.shiftKey?1:10;
   const d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!d)return;
