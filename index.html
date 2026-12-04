@@ -267,7 +267,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
   </details>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="shared.js"></script>
 <style>
@@ -503,7 +503,13 @@ function watchObs(){
   if(!db||!link)return;
   presenceCh=db.channel('obs-'+link.id,{config:{presence:{key:'studio-'+Math.random().toString(36).slice(2),enabled:true}}});
   presenceCh.on('presence',{event:'sync'},()=>{const st=presenceCh.presenceState();obsPeers=Object.values(st).map(a=>a[a.length-1]).filter(Boolean)}).subscribe();
+  presenceOk=Date.now();
 }
+let presenceOk=Date.now();
+/* rebuild the status channel if it stops (sleeping laptop, network change) */
+setInterval(()=>{if(!presenceCh)return;
+  if(presenceCh.state==='joined')presenceOk=Date.now();else if(Date.now()-presenceOk>20000)watchObs()},5000);
+addEventListener('online',()=>{if(link)watchObs()});
 function newReplay(save){const rc=cfg().replay||REPLAY_D,dur=Math.min(30,Math.max(3,Number(rc.dur)||8)),speed=Number(rc.speed)||50;
   /* with OBS control the clip needs about a second to save, so the graphic starts a little later */
   return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now()+(save&&rc.obs?1200:0),on:true,save,dur,speed,ms:Math.round(dur*1000*100/speed)}}

@@ -208,7 +208,7 @@ function mergeCfg(d,s){
 }
 
 const C=window.SB_CONFIG||{};
-const db=(window.supabase&&C.url&&C.key)?window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}}):null;
+const db=(window.supabase&&C.url&&C.key)?window.supabase.createClient(C.url,C.key,{auth:{persistSession:false},realtime:{worker:true,heartbeatIntervalMs:15000}}):null;
 /* Align this device's clock to the database server so the studio and OBS show the same time. */
 async function syncClock(){
   if(!db)return;
