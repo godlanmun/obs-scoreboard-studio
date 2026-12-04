@@ -102,7 +102,10 @@ ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
     <li>ใน OBS ไปที่ Sources → <b>+</b> → <b>Browser</b></li>
     <li>วาง URL แล้วตั้ง <b>Width 1920</b> และ <b>Height 1080</b></li>
     <li>ลาก Source นี้ไว้บนสุดของซีน เหนือกล้อง</li>
+    <li><b>ไม่ติ๊ก</b> "Shutdown source when not visible" และ <b>ไม่ติ๊ก</b> "Refresh browser when scene becomes active" ถ้าติ๊กไว้ หน้า Overlay จะถูกปิดหรือโหลดใหม่ทุกครั้งที่สลับซีน ทำให้การเชื่อมต่อหลุดและรีเพลย์ไม่กลับซีนเดิม</li>
+    <li>ซีนอื่นที่ต้องการกราฟิก เช่น ซีน Replay ให้เพิ่มด้วย <b>Add Existing</b> เลือก Browser Source ตัวเดิม ไม่ต้องสร้างใหม่</li>
   </ol>
+  <p>หน้า Overlay เชื่อมต่อใหม่เองเมื่อเน็ตหลุด และจะโหลดหน้าใหม่เองถ้าดึงข้อมูลไม่ได้นานเกิน 2 นาที จึงไม่ต้องกด Refresh เองระหว่างการแข่งขัน</p>
   <div class="note">พื้นหลังของ Overlay โปร่งใสอยู่แล้ว ไม่ต้องใส่ Custom CSS ถ้าต้องการดูในเบราว์เซอร์ก่อน ให้เติม <code>&amp;bg=1</code> ท้าย URL จะเห็นพื้นตารางหมากรุก</div>
   <p>เมื่อแอปมีการอัปเดต ให้คลิกขวาที่ Browser Source แล้วกด <b>Refresh</b> หนึ่งครั้ง</p>
 </section>
