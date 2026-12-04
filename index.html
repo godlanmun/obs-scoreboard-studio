@@ -39,6 +39,7 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
   <div>
     <h1>สตูดิโอกราฟิกสกอร์บอร์ดสำหรับ OBS</h1>
     <p>ใส่โลโก้ทีมและโลโก้รายการ กำหนดกติกาและเวลาเองได้ ลากจัดเลเยอร์บนจอ เปลี่ยนสี แล้วทดลองเดินเกมได้ทันที</p>
+    <a class="navl" href="manual.html" target="_blank" rel="noopener">คู่มือการใช้งาน</a>
   </div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
 </header>
@@ -129,6 +130,10 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
 .ctl{display:grid;gap:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .gold{background:var(--gold)!important;border-color:var(--gold)!important;color:#16130a!important;font-weight:600}
+.rst{border-color:#c0392b!important;color:#c0392b!important;font-weight:600}
+.rst[data-confirm="1"]{background:#c0392b!important;color:#fff!important}
+.navl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:600;text-decoration:none;margin-top:10px}
+.navl:hover{background:var(--goldbg)}
 .setclk{display:flex;gap:8px}.setclk input{max-width:130px}
 #layers li{grid-template-columns:auto 1fr auto!important;cursor:pointer}
 #layers .nm{font-weight:500}#layers .nm small{color:var(--mute);font-weight:400}
@@ -189,6 +194,8 @@ for(const k in SP){
   CFG[k]=mergeCfg(defCfg(k),saved[k]||{});
 }
 const newGame=k=>{const s=SP[k].init();if(SP[k].clock)startPeriod(k,s,CFG[k].rules);return s};
+/* Reset Score: zero the game but keep names and lower-third text */
+const zeroGame=k=>{const s={...ST[k],...clone(SP[k].zero||{})};if(SP[k].clock)startPeriod(k,s,CFG[k].rules);return s};
 for(const k in SP)ST[k]=newGame(k);
 let sport=(saved._sport in SP)?saved._sport:'basketball',sel=null,scale=1;
 const cfg=()=>CFG[sport],st=()=>ST[sport],R=()=>CFG[sport].rules;
@@ -245,12 +252,12 @@ function renderRules(){
   $('#rules').innerHTML=`<div class="fld">${SP[sport].rf.map(([k,n,t,a,b])=>t==='s'
     ?`<label>${n}<select data-r="${k}">${a.map(([v,l])=>`<option value="${v}" ${String(r[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select></label>`
     :`<label>${n}<input type="number" inputmode="numeric" min="${a}" max="${b}" data-r="${k}" value="${r[k]}"></label>`).join('')}</div>
-    <div class="btns" style="margin-top:12px"><button data-a="newgame">รีเซ็ตเกมตามกติกานี้</button><button data-a="defrules">คืนค่ากติกามาตรฐาน</button></div>`;
+    <div class="btns" style="margin-top:12px"><button data-a="newgame">เริ่มเกมใหม่ตามกติกานี้ (คะแนนเป็น 0)</button><button data-a="defrules">คืนค่ากติกามาตรฐาน</button></div>`;
 }
 function renderCtl(){
   const s=st(),d=SP[sport];
   const groups=[[]];d.ctl.forEach(c=>c[0]==='|'?groups.push([]):groups.at(-1).push(c));
-  $('#ctl').innerHTML=groups.map(g=>`<div class="btns">${g.map(([n,a,v])=>`<button data-a="${a}" data-v="${v??''}" class="${a==='clock'&&s.clock.run?'gold':''}">${n}</button>`).join('')}</div>`).join('')+
+  $('#ctl').innerHTML=`<div class="btns"><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>`+groups.map(g=>`<div class="btns">${g.map(([n,a,v])=>`<button data-a="${a}" data-v="${v??''}" class="${a==='clock'&&s.clock.run?'gold':''}">${n}</button>`).join('')}</div>`).join('')+
     (d.clock?`<div class="setclk"><input type="text" id="setT" placeholder="mm:ss" aria-label="ตั้งเวลา mm:ss"><button data-a="setclock">ตั้งเวลา</button></div>`:'')+
     `<div class="fld">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`;
 }
@@ -339,7 +346,7 @@ function act(a,v){
     case 'vm':{const me=v==='home'?'h':'a';s[me+'p']=Math.max(0,s[me+'p']-1);break}
     case 'serve':s.serve=s.serve==='home'?'away':'home';break;
     case 'vreset':s.hp=s.ap=0;break;
-    case 'newgame':ST[sport]=newGame(sport);renderCtl();break;
+    case 'newgame':case 'reset':ST[sport]=zeroGame(sport);UNDO[sport]=[];renderCtl();break;
     case 'defrules':cfg().rules={...SP[sport].rules};renderRules();save();break;
   }
   paint();pushState();if(a==='clock'||a==='newgame')renderCtl();
@@ -361,6 +368,11 @@ function readLogo(file,cb,max=240){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;sport=b.dataset.sp;sel=null;build();pushState()});
 $('#clear').addEventListener('change',setBg);
 for(const id of ['#ctl','#rules'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.v)});
+let rstT=null;
+$('#ctl').addEventListener('click',e=>{const b=e.target.closest('#rstBtn');if(!b)return;
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='กดอีกครั้งเพื่อยืนยัน: ล้างคะแนนทั้งหมด';clearTimeout(rstT);
+    rstT=setTimeout(()=>{const x=$('#rstBtn');if(x){x.dataset.confirm='0';x.textContent='Reset Score · เริ่มแข่งใหม่'}},4000);return}
+  clearTimeout(rstT);act('reset');});
 $('#ctl').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;st()[k]=e.target.value;paint();pushState()});
 $('#rules').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;const f=SP[sport].rf.find(x=>x[0]===k);
   let v=e.target.value;if(f[2]==='n'){v=Math.min(f[4],Math.max(f[3],Math.round(Number(v)||f[3])));e.target.value=v}

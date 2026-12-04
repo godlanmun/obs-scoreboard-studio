@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือการใช้งาน · OBS Scoreboard Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical handbook for match-day operators
+   IDEA: the laminated cheat sheet taped beside the broadcast desk
+   PICTURE: a three-step strip (Studio → channel → OBS) at the top
+   COLOUR and TYPE: Burapha grey + gold, Prompt throughout
+   LAYOUT: sticky section links, one column of short sections with tables */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#131417);--ink:light-dark(#17181b,#ecebe6);--card:light-dark(#fff,#1c1e22);--line:light-dark(#d9d7cf,#32353b);--mute:light-dark(#5d5f66,#a3a5ab);--gold:light-dark(#a37f12,#d9b23a);--goldbg:light-dark(#f6edd0,#3a3018);--red:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Prompt,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:940px;margin:0 auto;padding:0 max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--gold)}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+kbd{font:13px Prompt;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--card)}
+table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--goldbg);font-weight:600}
+tr:last-child td{border-bottom:0}
+ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+.note{background:var(--goldbg);border-radius:12px;padding:12px 16px;margin:10px 0 16px}
+.warn{border-left:5px solid var(--red);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;margin:10px 0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-top:28px;padding-bottom:18px}
+.top .back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:600;text-decoration:none;margin-top:6px}
+.top .back:hover{background:var(--goldbg)}
+.top p{color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.flow b{display:block;font-size:18px}
+.flow span{color:var(--mute);font-size:14px}
+.flow i{position:absolute;top:-12px;left:14px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#16130a;font:700 15px/28px Prompt;text-align:center;font-style:normal}
+@media(max-width:600px){.flow{grid-template-columns:1fr}}
+</style>
+<header class="wrap top">
+  <h1>คู่มือการใช้งาน OBS Scoreboard Studio</h1>
+  <p>สร้างกราฟิกสกอร์บอร์ดซ้อนบนภาพถ่ายทอดสดใน OBS สำหรับบาสเกตบอล ฟุตบอล เบสบอล ซอฟต์บอล วอลเลย์บอล และคริกเก็ต กดปุ่มในหน้า Studio แล้วกราฟิกใน OBS จะเปลี่ยนตามภายในประมาณ 1 วินาที</p>
+  <a class="back" href="./">← กลับไปหน้า Studio</a>
+  <div class="flow" aria-label="ขั้นตอนหลัก">
+    <div><i>1</i><b>สร้างช่อง</b><span>ตั้งรหัสช่องและ PIN ในหน้า Studio</span></div>
+    <div><i>2</i><b>ใส่ URL ใน OBS</b><span>Browser Source ขนาด 1920×1080</span></div>
+    <div><i>3</i><b>กดปุ่มคุมเกม</b><span>คะแนนขึ้นจอทันที</span></div>
+  </div>
+</header>
+
+<style>
+.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.toc a:hover{border-color:var(--gold)}
+@media(max-width:900px){.toc{position:static}}
+</style>
+<div class="toc"><nav class="wrap" aria-label="หัวข้อ">
+  <a href="#start">เริ่มต้น</a><a href="#obs">ตั้งค่า OBS</a><a href="#teams">ทีมและโลโก้</a><a href="#rules">กติกาและเวลา</a><a href="#control">คุมเกม</a><a href="#reset">Reset Score</a><a href="#layers">เลเยอร์</a><a href="#colors">สีและฟอนต์</a><a href="#multi">หลายเครื่อง</a><a href="#fix">แก้ปัญหา</a>
+</nav></div>
+
+<style>section{padding:30px 0 6px;border-bottom:1px solid var(--line)}section:last-of-type{border-bottom:0;padding-bottom:48px}</style>
+<main class="wrap">
+
+<section id="start">
+  <h2>เริ่มต้นใช้งาน: สร้างและเชื่อมต่อช่อง</h2>
+  <p>สร้างหรือเชื่อมต่อช่องก่อนเริ่มตั้งค่าทุกครั้ง ถ้ายังไม่เชื่อมต่อ การตั้งค่าจะอยู่แค่ในเบราว์เซอร์เครื่องนั้นและยังไม่ขึ้น OBS</p>
+  <ol>
+    <li>เปิดหน้า Studio แล้วเลือกกีฬาจากแท็บด้านบน</li>
+    <li>กรอก <b>รหัสช่อง</b> ใช้ a–z, 0–9 และ <code>-</code> ยาว 3–40 ตัว เช่น <code>buu-court-1</code></li>
+    <li>กรอก <b>PIN</b> อย่างน้อย 4 ตัว ตั้งให้เดายาก เพราะใครรู้ PIN ก็แก้คะแนนได้</li>
+    <li>กด <b>สร้างช่องใหม่</b> หรือ <b>เชื่อมต่อช่องเดิม</b> ถ้าเคยสร้างไว้แล้ว</li>
+    <li>เมื่อสำเร็จ จะมีจุดแดง ข้อความ "เชื่อมต่อช่อง …" และ URL ของ Overlay ให้คัดลอก</li>
+  </ol>
+  <p>สถานะ "ซิงก์แล้ว" พร้อมเวลาจะขึ้นทุกครั้งที่บันทึกสำเร็จ เบราว์เซอร์จำช่องไว้และเชื่อมต่อให้เองเมื่อเปิดครั้งต่อไป ถ้าใช้คอมพิวเตอร์ส่วนกลาง ให้กด <b>ตัดการเชื่อมต่อ</b> เมื่อใช้เสร็จ</p>
+</section>
+
+<section id="obs">
+  <h2>ตั้งค่า OBS</h2>
+  <ol>
+    <li>ในหน้า Studio กด <b>คัดลอก</b> ที่ URL สำหรับ OBS</li>
+    <li>ใน OBS ไปที่ Sources → <b>+</b> → <b>Browser</b></li>
+    <li>วาง URL แล้วตั้ง <b>Width 1920</b> และ <b>Height 1080</b></li>
+    <li>ลาก Source นี้ไว้บนสุดของซีน เหนือกล้อง</li>
+  </ol>
+  <div class="note">พื้นหลังของ Overlay โปร่งใสอยู่แล้ว ไม่ต้องใส่ Custom CSS ถ้าต้องการดูในเบราว์เซอร์ก่อน ให้เติม <code>&amp;bg=1</code> ท้าย URL จะเห็นพื้นตารางหมากรุก</div>
+  <p>เมื่อแอปมีการอัปเดต ให้คลิกขวาที่ Browser Source แล้วกด <b>Refresh</b> หนึ่งครั้ง</p>
+</section>
+
+<section id="teams">
+  <h2>ทีม โลโก้ และชื่อรายการ</h2>
+  <p>ตั้งค่าในแผง <b>ทีม โลโก้ และชื่อรายการ</b> แต่ละกีฬาเก็บค่าแยกกัน</p>
+  <table class="stack">
+    <thead><tr><th>ช่อง</th><th>ใช้ทำอะไร</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td>ชื่อรายการ / รอบ</td><td>แสดงในเลเยอร์ชื่อรายการ</td><td>เบสบอลและซอฟต์บอลแสดงบนแถบดำด้านบน</td></tr>
+      <tr><td>ข้อความตรงกลางแถบสกอร์</td><td>ข้อความกลางแถบฟุตบอล เช่น <code>VS</code></td><td>ไม่เกิน 8 ตัว เว้นว่างไว้จะใช้โลโก้รายการแทน</td></tr>
+      <tr><td>ชื่อย่อ</td><td>ชื่อทีมบนกราฟิก</td><td>ไม่เกิน 5 ตัว ระบบเปลี่ยนเป็นตัวพิมพ์ใหญ่ให้</td></tr>
+      <tr><td>ชื่อเต็ม</td><td>ใช้ในแถบเบสบอล/ซอฟต์บอล</td><td>ไม่เกิน 24 ตัว</td></tr>
+      <tr><td>อันดับ/ซีด</td><td>ตัวเลขเล็กหน้าชื่อทีม</td><td>เบสบอล/ซอฟต์บอล</td></tr>
+      <tr><td>โลโก้ทีม</td><td>แสดงข้างชื่อทีม</td><td>บาสเกตบอลไม่ใช้โลโก้ทีม แสดงชื่อย่อแทน</td></tr>
+      <tr><td>โลโก้รายการ</td><td>เลเยอร์ชื่อรายการ และกลางแถบวอลเลย์บอล</td><td>ใช้ได้ทุกกีฬา</td></tr>
+    </tbody>
+  </table>
+  <p>โลโก้ที่ดีที่สุดคือไฟล์ PNG หรือ SVG พื้นโปร่งใส ระบบย่อภาพให้พอดีช่องโดยไม่ตัดขอบ ถ้ายังไม่ใส่โลโก้ จะแสดงวงกลมตัวย่อชื่อทีมแทน</p>
+</section>
+
+<section id="rules">
+  <h2>กติกาและเวลาการแข่งขัน</h2>
+  <p>ตั้งได้ในแผง <b>กติกาและเวลาการแข่งขัน</b> ค่าใหม่เริ่มใช้เมื่อขึ้นช่วงถัดไป หรือเมื่อกด <b>เริ่มเกมใหม่ตามกติกานี้</b> ถ้าต้องการกลับไปใช้ค่าสากล ให้กด <b>คืนค่ากติกามาตรฐาน</b></p>
+  <table class="stack">
+    <thead><tr><th>กีฬา</th><th>ตั้งค่าได้</th><th>ค่าเริ่มต้น</th></tr></thead>
+    <tbody>
+      <tr><td>บาสเกตบอล</td><td>การนับเวลา, จำนวนช่วง, นาทีต่อช่วง, นาทีต่อเวลาพิเศษ, shot clock เต็ม/สั้น (0 = ปิด), ฟาวล์ทีมที่เข้าโบนัส</td><td>นับถอยหลัง, 4 × 10 นาที, OT 5 นาที, shot 24/14, โบนัสที่ 5</td></tr>
+      <tr><td>ฟุตบอล</td><td>การนับเวลา, จำนวนช่วง, นาทีต่อช่วง, นาทีต่อเวลาพิเศษ</td><td>นับขึ้น, 2 × 45 นาที, ต่อเวลา 15 นาที</td></tr>
+      <tr><td>เบสบอล</td><td>จำนวนอินนิ่ง, Ball จนได้วอล์ก, Strike จนสไตรก์เอาต์, เอาต์ต่อครึ่งอินนิ่ง</td><td>9 อินนิ่ง, 4 Ball, 3 Strike, 3 Out</td></tr>
+      <tr><td>ซอฟต์บอล</td><td>เหมือนเบสบอล</td><td>7 อินนิ่ง, 4 Ball, 3 Strike, 3 Out</td></tr>
+      <tr><td>วอลเลย์บอล</td><td>จำนวนเซตสูงสุด, แต้มต่อเซต, แต้มเซตตัดสิน, แต้มที่ต้องนำ</td><td>ชนะ 3 ใน 5, 25 แต้ม, เซตตัดสิน 15, นำ 2 แต้ม</td></tr>
+      <tr><td>คริกเก็ต</td><td>โอเวอร์ต่ออินนิ่ง, ลูกต่อโอเวอร์, วิกเก็ตที่หมดอินนิ่ง, รันจาก Wide/No-ball</td><td>20 โอเวอร์ (T20), 6 ลูก, 10 วิกเก็ต, 1 รัน</td></tr>
+    </tbody>
+  </table>
+  <p>บาสเกตบอลและฟุตบอล: ถ้านาฬิกาคลาดจากนาฬิกาสนาม ให้พิมพ์เวลาแบบ <code>mm:ss</code> เช่น <code>07:30</code> แล้วกด <b>ตั้งเวลา</b></p>
+</section>
+
+<section id="control">
+  <h2>ควบคุมเกมระหว่างแข่ง</h2>
+  <p>ทุกปุ่มอยู่ในแผง <b>ควบคุมเกม</b> กดแล้วขึ้น OBS ทันที ช่องกรอกข้อความด้านล่างแผงใช้แก้ Lower third ชื่อผู้เล่น หรือชื่อผู้ตีและโบว์เลอร์</p>
+  <table class="stack">
+    <thead><tr><th>กีฬา</th><th>ปุ่ม</th><th>สิ่งที่ระบบทำให้เอง</th></tr></thead>
+    <tbody>
+      <tr><td>บาสเกตบอล</td><td>+1/+2/+3/−1 แต่ละทีม, เริ่ม/หยุดเวลา, ช่วงถัดไป, Shot เต็ม/สั้น, ฟาวล์ +1, ล้างฟาวล์</td><td>shot clock เดินพร้อมเวลาเกม, ช่องฟาวล์เปลี่ยนสีเมื่อเข้าโบนัส, ขึ้นช่วงใหม่ล้างฟาวล์</td></tr>
+      <tr><td>ฟุตบอล</td><td>±1 แต่ละทีม, เริ่ม/หยุดเวลา, ช่วงถัดไป, ทดเวลา ±1</td><td>ครึ่งหลังนับต่อจากครึ่งแรก เช่น เริ่มที่ 45:00, ป้ายทดเวลาซ่อนเมื่อเป็น 0</td></tr>
+      <tr><td>เบสบอล/ซอฟต์บอล</td><td>±1 แต่ละทีม, ครึ่งอินนิ่งถัดไป, Ball, Strike, Out, ฐาน 1/2/3, ล้างฐาน</td><td>Ball ครบ = ล้างเคาน์, Strike ครบ = Out, Out ครบ = เปลี่ยนครึ่งอินนิ่งและล้างฐาน</td></tr>
+      <tr><td>วอลเลย์บอล</td><td>แต้ม +1 แต่ละทีม, −1, สลับฝ่ายเสิร์ฟ, เริ่มเซตนี้ใหม่</td><td>ฝ่ายที่ได้แต้มได้เสิร์ฟ, ครบแต้มและนำตามกติกา = ปิดเซต บันทึกคะแนนรายเซต และหยุดเมื่อชนะครบเซต</td></tr>
+      <tr><td>คริกเก็ต</td><td>0, 1, 2, 3, 4, 6, Wide, No-ball, Bye 1, Wicket, สลับผู้ตี, โบว์เลอร์ใหม่, จบอินนิ่ง, ย้อนกลับ 1 ลูก</td><td>นับลูกและโอเวอร์, สลับผู้ตีเมื่อวิ่งรันคี่และเมื่อจบโอเวอร์, คำนวณรันเรต, อินนิ่ง 2 แสดงเป้าหมายและรันที่ต้องการ</td></tr>
+    </tbody>
+  </table>
+  <h3>คริกเก็ตเพิ่มเติม</h3>
+  <ul>
+    <li>Wide และ No-ball ไม่นับเป็นลูก แต่เพิ่มรันตามกติกา Bye นับเป็นลูกแต่ไม่นับรันให้ผู้ตีและโบว์เลอร์</li>
+    <li>กด Wicket แล้ว ชื่อผู้ตีที่ออกจะเปลี่ยนเป็น "ผู้ตีคนใหม่" ให้พิมพ์ชื่อจริงในช่องผู้ตี</li>
+    <li>เปลี่ยนโบว์เลอร์: พิมพ์ชื่อใหม่ในช่องโบว์เลอร์ แล้วกด <b>โบว์เลอร์ใหม่</b> สถิติจะเริ่มจาก 0</li>
+    <li><b>ย้อนกลับ 1 ลูก</b> กดได้สูงสุด 40 ครั้ง ประวัติอยู่ในเครื่องที่กดเท่านั้น และหายเมื่อรีเฟรชหน้า</li>
+    <li>จบอินนิ่งแรกแล้วกด <b>จบอินนิ่ง</b> ระบบตั้งเป้าหมาย = รัน + 1 สลับทีมตี และล้างตัวเลขให้</li>
+  </ul>
+</section>
+
+<section id="reset">
+  <h2>Reset Score: เริ่มการแข่งขันใหม่</h2>
+  <p>กดปุ่ม <b>Reset Score · เริ่มแข่งใหม่</b> ที่บนสุดของแผงควบคุมเกมก่อนเริ่มแมตช์ใหม่ทุกครั้ง</p>
+  <ol>
+    <li>กดปุ่มครั้งแรก ปุ่มจะเปลี่ยนเป็นสีแดงพร้อมข้อความ "กดอีกครั้งเพื่อยืนยัน"</li>
+    <li>กดซ้ำภายใน 4 วินาทีเพื่อล้างคะแนน ถ้าไม่กด ปุ่มจะกลับเป็นปกติเอง</li>
+  </ol>
+  <table class="stack">
+    <thead><tr><th>ล้างเป็นค่าเริ่ม</th><th>เก็บไว้เหมือนเดิม</th></tr></thead>
+    <tbody><tr><td>คะแนน, เวลา, ช่วง/ครึ่ง/อินนิ่ง/เซต, ฟาวล์, ทดเวลา, Ball-Strike-Out, ฐาน, ฝ่ายเสิร์ฟ, สถิติคริกเก็ต</td><td>ชื่อทีม, โลโก้, สี, เลเยอร์, กติกา, ชื่อผู้เล่นและข้อความ Lower third</td></tr></tbody>
+  </table>
+  <div class="warn">Reset Score ย้อนกลับไม่ได้ และกราฟิกใน OBS จะเป็น 0 ทันที อย่ากดระหว่างการแข่งขัน</div>
+</section>
+
+<section id="layers">
+  <h2>เลเยอร์: เปิดปิดและจัดตำแหน่ง</h2>
+  <p>กราฟิกแต่ละชิ้นเป็นเลเยอร์แยกกัน เปิดปิดได้ระหว่างออกอากาศ และจะค่อยๆ เฟดเข้าออก 0.3 วินาที</p>
+  <h3>เปิดปิดเลเยอร์</h3>
+  <ul>
+    <li><b>แถบด่วนใต้จอพรีวิว:</b> ปุ่มสีแดงคือเลเยอร์ที่กำลังออกอากาศ มีปุ่ม "แสดงทั้งหมด" และ "ซ่อนทั้งหมด"</li>
+    <li><b>ปุ่มลัด:</b> กด <kbd>1</kbd>–<kbd>9</kbd> เพื่อเปิดหรือปิดเลเยอร์ตามลำดับในแถบด่วน ใช้ได้เมื่อไม่ได้คลิกอยู่ในช่องกรอกข้อความ</li>
+    <li><b>ในแผงเลเยอร์:</b> มีสวิตช์ เปิด/ปิด ทุกแถว และปุ่ม ขึ้น/ลง สำหรับเปลี่ยนลำดับซ้อนทับ</li>
+  </ul>
+  <h3>จัดตำแหน่งและขนาด</h3>
+  <ul>
+    <li>ลากกราฟิกบนจอพรีวิวได้ ติ๊ก "จัดชิดกริด 10 px" เพื่อให้ตำแหน่งตรงกันง่าย</li>
+    <li>คลิกเลเยอร์แล้วกดลูกศรเพื่อเลื่อนทีละ 10 px หรือ <kbd>Shift</kbd> + ลูกศรเพื่อเลื่อนทีละ 1 px</li>
+    <li>แผงตั้งค่าเลเยอร์ที่เลือก: พิกัด X/Y, ขนาด 30–200%, ความทึบ 10–100%, ปุ่มชิดขอบจอ 9 ตำแหน่ง (เว้นขอบ 48 px)</li>
+    <li>ติ๊ก <b>ล็อกตำแหน่ง</b> ก่อนออกอากาศ กันเผลอลากกราฟิก</li>
+    <li>ติ๊ก <b>เส้น Safe area</b> เพื่อดูขอบที่กราฟิกไม่ควรเกิน</li>
+  </ul>
+  <h3>เพิ่มเลเยอร์เอง</h3>
+  <table class="stack">
+    <thead><tr><th>ปุ่ม</th><th>ใช้ทำอะไร</th><th>ตั้งค่าได้</th></tr></thead>
+    <tbody>
+      <tr><td>+ ข้อความ</td><td>ป้ายประกาศ คำขอบคุณ</td><td>หัวเรื่อง, บรรทัดรอง</td></tr>
+      <tr><td>+ รูป/สปอนเซอร์</td><td>โลโก้สปอนเซอร์ ภาพประกอบ</td><td>อัปโหลดรูป ขนาดไม่เกิน 420 px</td></tr>
+      <tr><td>+ ข้อความวิ่ง</td><td>ข่าวสาร ผลการแข่งสนามอื่น</td><td>ป้ายหัว, ข้อความ, วินาทีต่อรอบ (5–120)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="colors">
+  <h2>สี ฟอนต์ และการย้ายการตั้งค่า</h2>
+  <ul>
+    <li><b>สี 6 จุด:</b> ทีมเหย้า, ทีมเยือน, พื้นแถบหลัก, พื้นแถบรอง (เวลา/อินนิ่ง), ตัวอักษรบนแถบหลัก, สีเน้น</li>
+    <li><b>ชุดสีสำเร็จรูป:</b> บูรพา เทา-ทอง, น้ำเงินสนาม, ม่วงลีก, ขาว-ดำ</li>
+    <li><b>ฟอนต์:</b> Barlow Condensed, Oswald, Kanit และ Prompt สองตัวหลังอ่านภาษาไทยได้สวยกว่า</li>
+  </ul>
+  <h3>ย้ายการตั้งค่าไปช่องอื่นหรือเก็บสำรอง</h3>
+  <ol>
+    <li>เปิดหัวข้อ <b>ไฟล์ตั้งค่าของกีฬานี้ (JSON)</b> ท้ายหน้า Studio</li>
+    <li>กด <b>คัดลอกทั้งหมด (รวมโลโก้)</b> แล้ววางเก็บในไฟล์ข้อความ</li>
+    <li>เมื่อจะใช้ ให้เชื่อมต่อช่องปลายทางก่อน แล้ววางข้อความในช่องนำเข้า และกด <b>นำเข้า</b></li>
+  </ol>
+  <p>การนำเข้าจะแทนที่การตั้งค่าของกีฬานั้นทั้งหมด ได้แก่ ทีม โลโก้ กติกา สี และเลเยอร์ แต่ไม่เปลี่ยนคะแนน</p>
+</section>
+
+<section id="multi">
+  <h2>ใช้หลายเครื่องและหลายสนาม</h2>
+  <p>เว็บเดียวรองรับทุกแบบ ไม่ต้องติดตั้งอะไรเพิ่ม ข้อมูลแยกกันตามรหัสช่อง</p>
+  <table class="stack">
+    <thead><tr><th>สถานการณ์</th><th>ทำอย่างไร</th></tr></thead>
+    <tbody>
+      <tr><td>หลายสนามแข่งพร้อมกัน</td><td>สร้างช่องละสนาม เช่น <code>buu-court-1</code>, <code>buu-court-2</code> แต่ละช่องมี PIN และ URL Overlay ของตัวเอง</td></tr>
+      <tr><td>หลายเครื่อง OBS ดูแมตช์เดียวกัน</td><td>ใส่ URL Overlay เดียวกันในทุกเครื่อง</td></tr>
+      <tr><td>เปลี่ยนเครื่องคุมคะแนน</td><td>เปิด Studio บนเครื่องใหม่ กด <b>เชื่อมต่อช่องเดิม</b> ระบบดึงคะแนนและการตั้งค่าล่าสุดมาให้</td></tr>
+      <tr><td>คุมจากมือถือหรือแท็บเล็ต</td><td>ใช้ได้ หน้า Studio ปรับตามขนาดจอ</td></tr>
+    </tbody>
+  </table>
+  <div class="warn">ช่องเดียวควรมีคนคุมคะแนนคนเดียว ถ้าสองเครื่องกดในช่องเดียวกันเกือบพร้อมกัน ค่าที่บันทึกทีหลังจะทับค่าก่อนหน้า และคะแนนอาจหายไปหนึ่งครั้ง</div>
+</section>
+
+<section id="fix">
+  <h2>แก้ปัญหาที่พบบ่อย</h2>
+  <table class="stack">
+    <thead><tr><th>อาการ</th><th>สาเหตุ</th><th>วิธีแก้</th></tr></thead>
+    <tbody>
+      <tr><td>Overlay ขึ้น "ไม่พบช่อง"</td><td>รหัสช่องใน URL ผิด หรือยังไม่ได้สร้างช่อง</td><td>คัดลอก URL ใหม่จากหน้า Studio</td></tr>
+      <tr><td>กดแล้ว OBS ไม่เปลี่ยน</td><td>Studio ยังไม่ได้เชื่อมต่อช่อง หรือเชื่อมต่อคนละช่องกับ OBS</td><td>ดูแถบด้านบนหน้า Studio ต้องมีจุดแดงและชื่อช่องตรงกับ URL ใน OBS</td></tr>
+      <tr><td>"รหัสช่องหรือ PIN ไม่ถูกต้อง"</td><td>พิมพ์ผิด</td><td>พิมพ์ใหม่ ถ้าลืม PIN ให้ผู้ดูแลระบบช่วยตั้งใหม่</td></tr>
+      <tr><td>"มีรหัสแมตช์นี้แล้ว" ตอนสร้างช่อง</td><td>มีคนใช้รหัสนี้แล้ว</td><td>ใช้รหัสอื่น หรือกดเชื่อมต่อช่องเดิมถ้าเป็นของเรา</td></tr>
+      <tr><td>Overlay ขึ้น "การเชื่อมต่อสดขาด"</td><td>เน็ตเครื่อง OBS หลุด</td><td>ระบบลองใหม่เองและดึงคะแนนซ้ำทุก 15 วินาที ถ้าไม่หายให้กด Refresh ที่ Browser Source</td></tr>
+      <tr><td>หน้าตากราฟิกใน OBS ยังเป็นแบบเก่า</td><td>OBS เก็บหน้าเว็บเก่าไว้</td><td>คลิกขวา Browser Source → Refresh</td></tr>
+      <tr><td>เวลาใน OBS ไม่ตรงกับ Studio</td><td>หน้าเปิดค้างนานมาก</td><td>รีเฟรชทั้งสองหน้า</td></tr>
+      <tr><td>"บันทึกในเบราว์เซอร์ไม่ได้"</td><td>โลโก้หลายรูปจนพื้นที่เต็ม</td><td>เชื่อมต่อช่องไว้ การตั้งค่าจะเก็บบน Supabase แม้เบราว์เซอร์เต็ม</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>
