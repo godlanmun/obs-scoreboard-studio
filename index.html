@@ -206,6 +206,28 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 .ckpanel .on{background:var(--gold);border-color:var(--gold);color:#16130a}
 .rsopt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end;color:var(--ink)}
 .mgmt+.mgmt{margin-top:10px}
+.rpanel{margin-top:16px;border-radius:18px;background:#1b1530;color:#fff;padding:20px 22px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px}
+@media(max-width:820px){.rpanel{grid-template-columns:1fr}}
+.rpl,.rpr{display:flex;flex-direction:column;gap:12px}
+.rph{display:flex;align-items:center;gap:10px;font-size:18px}.rph .tag{font-size:13px;font-weight:700;letter-spacing:.04em;background:#7c5cff;border-radius:6px;padding:2px 10px}
+.rpgo{min-height:100px;border:0!important;border-radius:16px;background:#7c5cff!important;color:#fff!important;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:inset 0 -5px 0 #0004}
+.rpgo:active{transform:translateY(2px)}
+.rpgo span{text-align:left}.rpgo b{display:block;font:800 34px/1 'Barlow Condensed',Prompt,sans-serif}.rpgo small{font-size:14px;opacity:.85}
+.rp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpanel .rp2 button,.rpanel .mini{background:transparent;color:#fff;border-color:#ffffff40;justify-content:center}
+.rpanel .mini{min-height:34px;font-size:13px;padding:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:34px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border-radius:999px;padding:5px 14px;font-size:14px}.chip i{width:10px;height:10px;border-radius:50%}
+.rpf3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.rpf3{grid-template-columns:1fr}}
+.rpanel .fl1{color:#c9c3e8}
+.rpanel input[type=number],.rpanel input[type=text]{background:#ffffff10;border-color:#ffffff30;color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #ffffff30;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:#fff;justify-content:center}.seg button.on{background:#7c5cff;font-weight:700}
+.rpchk{display:flex;flex-wrap:wrap;gap:4px 20px}.rpchk .chk input{accent-color:#7c5cff}
+.rpprog{background:#ffffff10;border-radius:12px;padding:10px 14px;display:grid;gap:8px}
+.rpprog div{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}.rpprog div span+span{color:#c9c3e8}
+.rpprog i{height:10px;border-radius:5px;background:#ffffff20;overflow:hidden}.rpprog u{display:block;height:100%;width:0;background:#7c5cff}
 .mgmt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
 </style>
 <section class="band ctlband">
@@ -268,7 +290,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 <script>
 {
 const $=s=>document.querySelector(s);
-const {clockTxt,perLabel}=SBX;
+const {clockTxt,perLabel,rpActive,REPLAY_D}=SBX;
 const {esc,pad,PRESETS,CK,ms,freeze,go,startPeriod,logo,SP,defLayers,FONTS,okImg,CUSTOM,custLayer,clone,defCfg,mergeCfg,now}=SBX;
 const KEY='sbStudio2';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -308,6 +330,7 @@ function paint(){
   const s=st(),c=cfg(),r=R();
   const all=allLayers();
   for(const el of layersEls()){const l=all.find(x=>x.id===el.dataset.id);if(!l)continue;const h=l.r(s,c,r);if(cache[l.id]!==h){el.innerHTML=h;cache[l.id]=h}}
+  $('#stage').classList.toggle('rp-hide',rpActive(s)&&c.replay?.hideBug!==false);
   updateConsole();
 }
 function build(){
@@ -361,16 +384,32 @@ function renderCtl(){
       <div class="btns ext">${btn('Wide','ckwd','','xx')}${btn('No-ball','cknb','','xx')}${btn('Bye 1','ckbye',1)}${btn('Wicket','ckw','','wk')}</div>
       <div class="btns">${btn('สลับผู้ตี','cksw')}${btn('Powerplay','ckpp','','pp')}${btn('โบว์เลอร์ใหม่','ckbowl')}${btn('จบอินนิ่ง','ckinn')}${btn('↶ ย้อนกลับ 1 ลูก','ckundo')}</div></div>`
     :`<div class="console">${pad('home')}<div class="mid">${mid}</div>${pad('away')}</div>`;
-  $('#ctl').innerHTML=body+(d.fields.length?`<div class="fld" style="margin-top:14px">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`:'')+
+  const rc=c.replay||REPLAY_D,rl=c.layers.replay;
+  const seg=[25,50,75].map(v=>`<button class="${Number(rc.speed)===v?'on':''}" data-rp="speed" data-val="${v}">${v}%</button>`).join('');
+  const rpanel=`<div class="rpanel"><div class="rpl">
+      <div class="rph"><span class="tag">REPLAY</span><b>Slow Motion</b></div>
+      <button class="rpgo" data-a="replay"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 19 2 12l9-7v14Z"/><path d="M22 19l-9-7 9-7v14Z"/></svg><span><b>SLOW MOTION</b><small id="rpSub"></small></span></button>
+      <div class="rp2">${btn('■ หยุดรีเพลย์ทันที','rpstop')}${btn('↺ เล่นซ้ำอีกครั้ง','rpagain')}</div></div>
+    <div class="rpr"><div class="chips" id="rpChips"></div>
+      <div class="rpf3"><div class="fl1">ความเร็ว<span class="seg">${seg}</span></div>
+        <label class="fl1">ความยาวรีเพลย์ (วินาที)<input type="number" min="3" max="30" data-rp="dur" value="${esc(rc.dur)}"></label>
+        <label class="fl1">ชื่อซีนรีเพลย์ใน OBS<input type="text" maxlength="40" data-rp="scene" value="${esc(rc.scene)}"></label></div>
+      <div class="rpchk"><label class="chk"><input type="checkbox" data-rp="obs" ${rc.obs?'checked':''}> ให้ OBS บันทึกรีเพลย์และสลับซีนอัตโนมัติ</label>
+        <label class="chk"><input type="checkbox" data-rp="graphic" ${rl&&rl.on!==false?'checked':''}> แสดงกราฟิก "SLOW MOTION REPLAY"</label>
+        <label class="chk"><input type="checkbox" data-rp="hideBug" ${rc.hideBug!==false?'checked':''}> ซ่อนกราฟิกอื่นระหว่างรีเพลย์</label>
+        <label class="chk"><input type="checkbox" data-rp="back" ${rc.back!==false?'checked':''}> กลับซีนเดิมเองเมื่อจบ</label></div>
+      <div class="rpprog"><div><span id="rpTxt"></span><span id="rpTxt2"></span></div><i><u id="rpBar"></u></i></div></div></div>`;
+  $('#ctl').innerHTML=body+rpanel+(d.fields.length?`<div class="fld" style="margin-top:14px">${d.fields.map(([k,n])=>`<label>${n}<input type="text" maxlength="48" data-f="${k}" value="${esc(s[k])}"></label>`).join('')}</div>`:'')+
     `<div class="mgmt"><span>จัดการแมตช์: กดก่อนเริ่มแมตช์ใหม่ทุกครั้ง</span><button class="rst" id="rstBtn" data-confirm="0">Reset Score · เริ่มแข่งใหม่</button></div>
     <div class="mgmt"><span>คืนค่าการตั้งค่า: ฟอนต์ สี ตำแหน่ง ขนาด การเปิดปิดเลเยอร์ กติกา และสไตล์เลเยอร์ที่เพิ่มเอง (คะแนนไม่ถูกล้าง)</span>
       <span class="rsopt"><label class="chk"><input type="checkbox" id="rsFull"> ล้างทีม โลโก้ และเลเยอร์ที่เพิ่มเองด้วย</label><label class="chk"><input type="checkbox" id="rsAll"> ใช้กับทุกกีฬา</label>
       <button class="rst" id="rsBtn" data-confirm="0">รีเซ็ตการตั้งค่าทั้งหมด</button></span></div>`;
-  $('#ctlHint').textContent=d.clock?'ปุ่มลัด: Space = เริ่ม/หยุดเวลา':'';
+  $('#ctlHint').textContent=(d.clock?'ปุ่มลัด: Space = เริ่ม/หยุดเวลา · ':'ปุ่มลัด: ')+'R = Slow Motion';
   updateConsole();
 }
 function updateConsole(){
   const s=st(),r=R(),box=$('#ctl');if(!box||!box.firstChild)return;
+  updateReplay(s);
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
   box.querySelectorAll('[data-sc]').forEach(e=>{const h=e.dataset.sc==='home',v=String(sport==='volleyball'?s[h?'hp':'ap']:s[h?'hs':'as']);if(e.textContent!==v)e.textContent=v});
   if(SP[sport].clock){set('cT',clockTxt(s));set('cPer',perLabel(sport,r,s.period));if(s.shot)set('cShot','SHOT '+Math.ceil(ms(s.shot)/1000));
@@ -433,6 +472,39 @@ function renderColors(){
   $('#presets').innerHTML=Object.entries(PRESETS).map(([n,p])=>`<button data-pre="${esc(n)}"><i>${['h','a','p','p2','ac'].map(k=>`<b style="background:${p[k]}"></b>`).join('')}</i>${esc(n)}</button>`).join('');
 }
 
+/* ---------- slow motion ---------- */
+let obsPeers=[];
+function updateReplay(s){
+  const rc=cfg().replay||REPLAY_D,set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
+  const screen=Math.round((Number(rc.dur)||8)*100/(Number(rc.speed)||50));
+  set('rpSub',`เล่นรีเพลย์ ${rc.dur} วินาทีล่าสุด ที่ ${rc.speed}%`);
+  const bar=$('#rpBar');
+  if(rpActive(s)){const left=Math.max(0,Math.ceil((s.replay.at+s.replay.ms-now())/1000));set('rpTxt','กำลังเล่นรีเพลย์ · เหลือ '+left+' วินาที');
+    if(bar)bar.style.width=Math.min(100,(now()-s.replay.at)/s.replay.ms*100)+'%'}
+  else{set('rpTxt','พร้อมเล่น');if(bar)bar.style.width='0'}
+  set('rpTxt2',`${rc.dur} วินาทีจริง = ${screen} วินาทีบนจอ`);
+  const ch=$('#rpChips');if(!ch)return;
+  const chip=(c,t)=>`<span class="chip"><i style="background:${c}"></i>${esc(t)}</span>`;let h='';
+  if(!rc.obs)h=chip('#9aa0a6','โหมดกราฟิกอย่างเดียว: ไม่สั่ง OBS');
+  else if(!link)h=chip('#c0392b','เชื่อมต่อช่องก่อน จึงจะสั่ง OBS ได้');
+  else{const obs=obsPeers.filter(p=>p.obs);
+    if(!obs.length)h=chip('#c0392b','ยังไม่พบ OBS ที่เปิดหน้า Overlay ของช่องนี้');
+    else{h=chip('#2e9e57','OBS ออนไลน์ '+obs.length+' เครื่อง');
+      h+=obs.some(p=>p.level>=0&&p.level<4)?chip('#e0a020','สิทธิ์ Browser Source ไม่พอ: ตั้ง Page permissions เป็น Advanced'):'';
+      h+=obs.some(p=>p.rb===false)?chip('#e0a020','Replay Buffer ปิดอยู่')+'<button class="mini" data-a="rbstart">เปิด Replay Buffer</button>':(obs.some(p=>p.rb)?chip('#2e9e57','Replay Buffer กำลังบันทึก'):'');
+      const sc=obs.find(p=>p.scene)?.scene;if(sc)h+=chip('#e3bd45','ซีนปัจจุบัน: '+sc)}}
+  if(ch.innerHTML!==h)ch.innerHTML=h;
+}
+let presenceCh=null;
+function watchObs(){
+  if(presenceCh){db.removeChannel(presenceCh);presenceCh=null}obsPeers=[];
+  if(!db||!link)return;
+  presenceCh=db.channel('obs-'+link.id);
+  presenceCh.on('presence',{event:'sync'},()=>{const st=presenceCh.presenceState();obsPeers=Object.values(st).map(a=>a[a.length-1]).filter(Boolean)}).subscribe();
+}
+function newReplay(save){const rc=cfg().replay||REPLAY_D,dur=Math.min(30,Math.max(3,Number(rc.dur)||8)),speed=Number(rc.speed)||50;
+  return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now(),on:true,save,dur,speed,ms:Math.round(dur*1000*100/speed)}}
+
 /* ---------- game actions ---------- */
 const UNDO={};
 function ckAct(a,v,s,r){
@@ -482,6 +554,10 @@ function act(a,v){
     case 'vm':{const me=v==='home'?'h':'a';s[me+'p']=Math.max(0,s[me+'p']-1);break}
     case 'serve':s.serve=s.serve==='home'?'away':'home';break;
     case 'vreset':s.hp=s.ap=0;break;
+    case 'replay':s.replay=newReplay(true);break;
+    case 'rpagain':s.replay=newReplay(false);break;
+    case 'rpstop':if(s.replay)s.replay={...s.replay,on:false};break;
+    case 'rbstart':s.obsCmd={id:Date.now().toString(36),type:'rbstart',at:now()};break;
     case 'newgame':case 'reset':ST[sport]=zeroGame(sport);UNDO[sport]=[];renderCtl();break;
     case 'defrules':cfg().rules={...SP[sport].rules};renderRules();save();break;
   }
@@ -504,6 +580,13 @@ function readLogo(file,cb,max=240){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;sport=b.dataset.sp;sel=null;build();pushState()});
 $('#clear').addEventListener('change',setBg);
 for(const id of ['#ctl','#rules'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.v)});
+$('#ctl').addEventListener('click',e=>{const b=e.target.closest('[data-rp="speed"]');if(!b)return;cfg().replay.speed=Number(b.dataset.val);save();renderCtl()});
+$('#ctl').addEventListener('change',e=>{const k=e.target.dataset.rp;if(!k)return;const rc=cfg().replay,t=e.target;
+  if(k==='graphic'){cfg().layers.replay.on=t.checked;place();renderList()}
+  else if(t.type==='checkbox')rc[k]=t.checked;
+  else if(k==='dur')rc.dur=Math.min(30,Math.max(3,Math.round(Number(t.value)||8)));
+  else rc[k]=t.value.trim()||'Replay';
+  save();updateConsole()});
 const CONFIRM={rstBtn:['Reset Score · เริ่มแข่งใหม่','กดอีกครั้งเพื่อยืนยัน: ล้างคะแนนทั้งหมด'],rsBtn:['รีเซ็ตการตั้งค่าทั้งหมด','กดอีกครั้งเพื่อยืนยัน: คืนค่าการตั้งค่า']};
 const confT={};
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('#rstBtn,#rsBtn');if(!b)return;const id=b.id,[lab,ask]=CONFIRM[id];
@@ -600,6 +683,7 @@ stage.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{
   if(/INPUT|BUTTON|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'&&SP[sport].clock){e.preventDefault();act('clock');return}
+  if(e.key==='r'||e.key==='R'){e.preventDefault();act('replay');return}
   if(/^[1-9]$/.test(e.key)){const l=allLayers()[Number(e.key)-1];if(l){e.preventDefault();toggleLayer(l.id)}return}
   if(!sel)return;const st=e.shiftKey?1:10;
   const d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!d)return;
@@ -660,13 +744,13 @@ async function connect(create){
     else{const{data,error}=await db.rpc('sb_check_pin',{p_id:id,p_pin:pin});if(error)throw error;if(!data)throw new Error('รหัสช่องหรือ PIN ไม่ถูกต้อง');await loadRemote(id)}
   }catch(err){chStatus(err.message,true);return}
   link={id,pin};try{localStorage.setItem('sbLink',JSON.stringify(link))}catch(e){}
-  sel=null;renderChan();build();pushState();
+  sel=null;renderChan();build();pushState();watchObs();
 }
 $('#chan').addEventListener('click',async e=>{
   const t=e.target;
   if(t.id==='chJoin')connect(false);
   else if(t.id==='chNew')connect(true);
-  else if(t.id==='chOff'){link=null;try{localStorage.removeItem('sbLink')}catch(err){}renderChan()}
+  else if(t.id==='chOff'){link=null;try{localStorage.removeItem('sbLink')}catch(err){}renderChan();watchObs()}
   else if(t.id==='copyUrl'){try{await navigator.clipboard.writeText($('#obsUrl').textContent);t.textContent='คัดลอกแล้ว'}catch(err){t.textContent='เลือกข้อความเอง'}setTimeout(()=>t.textContent='คัดลอก',1800)}
 });
 
@@ -674,7 +758,7 @@ renderChan();build();
 const ticker=setInterval(paint,100);
 SBX.syncClock();
 if(link&&db){(async()=>{
-  try{const{data}=await db.rpc('sb_check_pin',{p_id:link.id,p_pin:link.pin});if(!data)throw new Error('PIN เปลี่ยนแล้ว');await loadRemote(link.id);build();chStatus('โหลดจากช่อง '+link.id+' แล้ว')}
+  try{const{data}=await db.rpc('sb_check_pin',{p_id:link.id,p_pin:link.pin});if(!data)throw new Error('PIN เปลี่ยนแล้ว');await loadRemote(link.id);build();watchObs();chStatus('โหลดจากช่อง '+link.id+' แล้ว')}
   catch(err){link=null;try{localStorage.removeItem('sbLink')}catch(e){}renderChan();chStatus('เชื่อมต่อช่องเดิมไม่ได้: '+err.message,true)}
 })()}
 }

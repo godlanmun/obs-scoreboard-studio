@@ -47,9 +47,50 @@ function place(){
 }
 function paint(){
   if(!cfg||!state)return;const all=layers();
+  stage.classList.toggle('rp-hide',SBX.rpActive(state)&&cfg.replay?.hideBug!==false);
   for(const el of stage.children){const l=all.find(x=>x.id===el.dataset.id);if(!l)continue;
     let h='';try{h=l.r(state,cfg,cfg.rules)}catch(e){}
     if(cache[l.id]!==h){el.innerHTML=h;cache[l.id]=h}}
+}
+/* ---------- OBS control (only inside OBS, with Browser Source page permissions) ---------- */
+const O=window.obsstudio||null;
+let level=-1,rbOn=null,scene='',lastRp=undefined,lastCmd=undefined,backScene='',rpT=null,presence=null;
+function obsInfo(){
+  if(!O)return Promise.resolve({obs:false});
+  const lv=new Promise(r=>{try{O.getControlLevel?O.getControlLevel(v=>r(Number(v))):r(-1)}catch(e){r(-1)}});
+  const st=new Promise(r=>{try{O.getStatus?O.getStatus(v=>r(v||{})):r({})}catch(e){r({})}});
+  const sc=new Promise(r=>{try{O.getCurrentScene?O.getCurrentScene(v=>r(v&&v.name||'')):r('')}catch(e){r('')}});
+  return Promise.all([lv,st,sc]).then(([l,st,sc])=>{level=l;rbOn=st.replaybuffer??null;scene=sc;return{obs:true,level:l,rb:rbOn,scene:sc}});
+}
+function report(){if(presence)obsInfo().then(info=>presence.track({...info,t:Date.now()})).catch(()=>{})}
+function pickScene(c,speed,cb){
+  const want=(c.scene||'Replay').trim(),alt=want+' '+speed;
+  try{O.getScenes(list=>cb((list||[]).includes(alt)?alt:want))}catch(e){cb(want)}
+}
+function startReplay(rp,c){
+  pickScene(c,rp.speed,target=>{
+    try{O.getCurrentScene(cur=>{const name=cur&&cur.name;if(name&&name!==target)backScene=name;
+      const go=()=>{try{O.setCurrentScene(target)}catch(e){}clearTimeout(rpT);
+        if(c.back!==false)rpT=setTimeout(()=>{if(backScene)try{O.setCurrentScene(backScene)}catch(e){}report()},Math.max(0,rp.at+rp.ms-SBX.now()));report()};
+      if(rp.save){let done=false;const h=()=>{if(done)return;done=true;document.removeEventListener('obsReplaybufferSaved',h);setTimeout(go,300)};
+        document.addEventListener('obsReplaybufferSaved',h);setTimeout(h,2500);try{O.saveReplayBuffer()}catch(e){h()}}
+      else go();})}catch(e){}
+  });
+}
+function stopReplay(){clearTimeout(rpT);if(backScene)try{O.setCurrentScene(backScene)}catch(e){}report()}
+function handleObs(){
+  if(!state||!cfg)return;
+  const rp=state.replay,cmd=state.obsCmd,c=cfg.replay||{};
+  const fresh=x=>x&&SBX.now()-x.at<4000;
+  if(rp&&rp.id){const key=rp.id+':'+rp.on;
+    if(lastRp!==undefined&&key!==lastRp&&O&&c.obs){if(rp.on&&fresh(rp))startReplay(rp,c);else if(!rp.on)stopReplay()}
+    else if(lastRp===undefined&&O&&c.obs&&rp.on&&fresh(rp))startReplay(rp,c);
+    lastRp=key}
+  else if(lastRp===undefined)lastRp=null;
+  if(cmd&&cmd.id){if(lastCmd!==undefined&&cmd.id!==lastCmd&&O&&c.obs&&fresh(cmd)){
+      try{if(cmd.type==='rbstart')O.startReplayBuffer();if(cmd.type==='rbstop')O.stopReplayBuffer()}catch(e){}setTimeout(report,1500)}
+    lastCmd=cmd.id}
+  else if(lastCmd===undefined)lastCmd=null;
 }
 const mergeState=s=>(s&&typeof s==='object'&&Object.keys(s).length)?{...SP[sport].init(),...s}:SP[sport].init();
 
@@ -65,7 +106,7 @@ async function loadAll(){
   state=mergeState(r?.state);
   const nsig=sport+'|'+layers().map(l=>l.id).join(',');
   if(nsig!==sig){sig=nsig;build()}
-  theme();place();paint();
+  theme();place();paint();handleObs();
 }
 
 if(!db)show('ยังไม่ได้ตั้งค่า Supabase ใน config.js');
@@ -75,12 +116,16 @@ else{
   db.channel('sb-'+id)
     .on('postgres_changes',{event:'*',schema:'public',table:'sb_matches',filter:'id=eq.'+id},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'sb_match_state',filter:'id=eq.'+id},p=>{
-      if(sport&&p.new&&p.new.state){state=mergeState(p.new.state);paint()}else loadAll()})
+      if(sport&&p.new&&p.new.state){state=mergeState(p.new.state);paint();handleObs()}else loadAll()})
     .subscribe(s=>{if(s==='SUBSCRIBED')loadAll();if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')show('การเชื่อมต่อสดขาด กำลังลองใหม่…')});
   loadAll();
   const poll=setInterval(loadAll,15000);
   const ticker=setInterval(paint,100);
   const resync=setInterval(()=>SBX.syncClock(),300000);
+  presence=db.channel('obs-'+id,{config:{presence:{key:Math.random().toString(36).slice(2)}}});
+  presence.subscribe(st=>{if(st==='SUBSCRIBED')report()});
+  const rep=setInterval(report,5000);
+  if(O)for(const ev of ['obsSceneChanged','obsReplaybufferStarted','obsReplaybufferStopped','obsReplaybufferSaved'])document.addEventListener(ev,()=>report());
 }
 }
 </script>

@@ -141,8 +141,23 @@ const SP={
   fields:[['n1','ผู้ตีคนที่ 1'],['n2','ผู้ตีคนที่ 2'],['bn','โบว์เลอร์'],['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]}
 };
 
+/* ---------- slow-motion replay graphic (full-screen layer, every sport) ---------- */
+const REPLAY_D={obs:false,speed:50,dur:8,scene:'Replay',back:true,hideBug:true};
+const rpActive=s=>{const r=s&&s.replay;return !!(r&&r.on&&r.ms>0&&now()>=r.at&&now()<r.at+r.ms)};
+const rpScore=(s,c)=>{const h=esc(c.teams.home.code),a=esc(c.teams.away.code);
+  if('runs' in s)return `${esc(c.teams[s.bat].code)} ${s.runs}-${s.wk}`;
+  if('hp' in s)return `${h} ${s.hp} – ${s.ap} ${a}`;
+  return `${h} ${s.hs} – ${s.as} ${a}`};
+const L_replay={id:'replay',name:'กราฟิก Slow Motion (เต็มจอ)',x:0,y:0,lock:true,r:(s,c)=>{
+  if(!rpActive(s))return '';const r=s.replay,pct=Math.min(100,Math.round((now()-r.at)/r.ms*100));
+  return `<div class="rpx"><i class="rpf"></i>
+    <div class="rpb"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 19 2 12l9-7v14Z"/><path d="M22 19l-9-7 9-7v14Z"/></svg>SLOW MOTION REPLAY</span><b>${Number(r.speed)||50}%</b></div>
+    <div class="rpe">${logo(c,'comp',56,'var(--ac)')}<span>${esc(c.event.name)}</span></div>
+    <div class="rpd"><b>${rpScore(s,c)}</b><i><u style="width:${pct}%"></u></i><span>REPLAY</span></div></div>`}};
+for(const k in SP)if(!SP[k].layers.some(l=>l.id==='replay'))SP[k].layers.push(L_replay);
+
 /* ---------- config + state ---------- */
-const defLayers=k=>Object.fromEntries(SP[k].layers.map((l,i)=>[l.id,{x:l.x,y:l.y,s:1,on:l.on!==false,z:i+1,op:1,lock:false}]));
+const defLayers=k=>Object.fromEntries(SP[k].layers.map((l,i)=>[l.id,{x:l.x,y:l.y,s:1,on:l.on!==false,z:i+1,op:1,lock:!!l.lock}]));
 const FONTS=[["'Barlow Condensed'",'Barlow Condensed'],["Oswald",'Oswald'],["Kanit",'Kanit (ไทย)'],["Prompt",'Prompt (ไทย)']];
 const okImg=v=>typeof v==='string'&&/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/.test(v)?v:'';
 /* ---------- custom layers: text, image/sponsor, ticker ---------- */
@@ -182,13 +197,14 @@ const CUSTOM={
 for(const t of Object.values(CUSTOM))t.fields=[...t.fields,...STYLE_FIELDS];
 const custLayer=c=>({id:c.id,name:c.name,custom:c,r:()=>CUSTOM[c.type].r(c)});
 const clone=o=>JSON.parse(JSON.stringify(o));
-function defCfg(k){const d=SP[k];return{theme:{...PRESETS['บูรพา เทา-ทอง']},rules:{...d.rules},teams:clone(d.teams),event:{...d.event},logos:{home:'',away:'',comp:''},layers:defLayers(k),custom:[],font:"'Barlow Condensed'"}}
+function defCfg(k){const d=SP[k];return{theme:{...PRESETS['บูรพา เทา-ทอง']},rules:{...d.rules},teams:clone(d.teams),event:{...d.event},logos:{home:'',away:'',comp:''},layers:defLayers(k),custom:[],font:"'Barlow Condensed'",replay:{...REPLAY_D}}}
 function mergeCfg(d,s){
   const L={...d.layers};for(const[k,v]of Object.entries(s.layers||{}))if(v&&typeof v==='object')L[k]={...(L[k]||{s:1,on:true,z:50,op:1,lock:false}),...v};
   const custom=(Array.isArray(s.custom)?s.custom:d.custom).filter(c=>c&&CUSTOM[c.type]&&/^c[\w]+$/.test(c.id)).map(c=>{const o={...CUSTOM[c.type].d,...c};if(c.type==='image'){o.imgs=[...(Array.isArray(c.imgs)?c.imgs:[]),c.img].map(okImg).filter(Boolean).slice(0,8)}delete o.img;return o});
   for(const c of custom)if(!L[c.id])L[c.id]={x:CUSTOM[c.type].x,y:CUSTOM[c.type].y,s:1,on:true,z:50,op:1,lock:false};
   return{theme:{...d.theme,...s.theme},rules:{...d.rules,...s.rules},teams:{home:{...d.teams.home,...s.teams?.home},away:{...d.teams.away,...s.teams?.away}},event:{...d.event,...s.event},
-    logos:Object.fromEntries(Object.keys(d.logos).map(k=>[k,okImg(s.logos?.[k])])),layers:L,custom,font:FONTS.some(f=>f[0]===s.font)?s.font:d.font};
+    logos:Object.fromEntries(Object.keys(d.logos).map(k=>[k,okImg(s.logos?.[k])])),layers:L,custom,font:FONTS.some(f=>f[0]===s.font)?s.font:d.font,
+    replay:{...d.replay,...(s.replay&&typeof s.replay==='object'?s.replay:{})}};
 }
 
 const C=window.SB_CONFIG||{};
@@ -202,5 +218,5 @@ async function syncClock(){
     if(best)OFF=best.off;
   }catch(e){}
 }
-window.SBX={esc,pad,PRESETS,CK,ms,freeze,go,fDown,fUp,perLabel,clockTxt,startPeriod,initials,logo,SP,defLayers,FONTS,okImg,CUSTOM,custLayer,clone,defCfg,mergeCfg,now,db,syncClock};
+window.SBX={rpActive,REPLAY_D,esc,pad,PRESETS,CK,ms,freeze,go,fDown,fUp,perLabel,clockTxt,startPeriod,initials,logo,SP,defLayers,FONTS,okImg,CUSTOM,custLayer,clone,defCfg,mergeCfg,now,db,syncClock};
 })();

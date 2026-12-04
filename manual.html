@@ -76,7 +76,7 @@ ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
 @media(max-width:900px){.toc{position:static}}
 </style>
 <div class="toc"><nav class="wrap" aria-label="หัวข้อ">
-  <a href="#start">เริ่มต้น</a><a href="#obs">ตั้งค่า OBS</a><a href="#teams">ทีมและโลโก้</a><a href="#rules">กติกาและเวลา</a><a href="#control">คุมเกม</a><a href="#reset">Reset Score</a><a href="#layers">เลเยอร์</a><a href="#colors">สีและฟอนต์</a><a href="#multi">หลายเครื่อง</a><a href="#fix">แก้ปัญหา</a>
+  <a href="#start">เริ่มต้น</a><a href="#obs">ตั้งค่า OBS</a><a href="#teams">ทีมและโลโก้</a><a href="#rules">กติกาและเวลา</a><a href="#control">คุมเกม</a><a href="#reset">Reset Score</a><a href="#slowmo">Slow Motion</a><a href="#layers">เลเยอร์</a><a href="#colors">สีและฟอนต์</a><a href="#multi">หลายเครื่อง</a><a href="#fix">แก้ปัญหา</a>
 </nav></div>
 
 <style>section{padding:30px 0 6px;border-bottom:1px solid var(--line)}section:last-of-type{border-bottom:0;padding-bottom:48px}</style>
@@ -186,6 +186,33 @@ ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
     <li>ติ๊ก <b>ใช้กับทุกกีฬา</b> ถ้าต้องการคืนค่าทั้ง 6 กีฬาในครั้งเดียว ไม่ติ๊ก = คืนค่าเฉพาะกีฬาที่เปิดอยู่</li>
   </ul>
   <div class="warn">Reset Score ย้อนกลับไม่ได้ และกราฟิกใน OBS จะเป็น 0 ทันที อย่ากดระหว่างการแข่งขัน</div>
+</section>
+
+<section id="slowmo">
+  <h2>Slow Motion Replay</h2>
+  <p>แผง Slow Motion สีม่วงอยู่ใต้ปุ่มคะแนนในแผงควบคุมเกม กดปุ่ม <b>SLOW MOTION</b> หรือกด <kbd>R</kbd> แล้วหน้า Overlay ใน OBS จะขึ้นกรอบม่วงพร้อมป้าย "SLOW MOTION REPLAY" ความเร็ว คะแนนย่อ และแถบเวลา</p>
+  <table class="stack">
+    <thead><tr><th>ปุ่ม/ตัวเลือก</th><th>ทำอะไร</th></tr></thead>
+    <tbody>
+      <tr><td>SLOW MOTION</td><td>บันทึกรีเพลย์ล่าสุดและเริ่มเล่น</td></tr>
+      <tr><td>หยุดรีเพลย์ทันที</td><td>ซ่อนกราฟิกและกลับซีนเดิมทันที</td></tr>
+      <tr><td>เล่นซ้ำอีกครั้ง</td><td>เล่นรีเพลย์เดิมซ้ำโดยไม่บันทึกคลิปใหม่</td></tr>
+      <tr><td>ความเร็ว 25/50/75%</td><td>ความเร็วที่แสดงบนกราฟิก และใช้เลือกซีนตามความเร็ว (ดูด้านล่าง)</td></tr>
+      <tr><td>ความยาวรีเพลย์</td><td>3–30 วินาที เวลาบนจอ = ความยาว × 100 ÷ ความเร็ว เช่น 8 วินาทีที่ 50% = 16 วินาที</td></tr>
+      <tr><td>ซ่อนกราฟิกอื่นระหว่างรีเพลย์</td><td>ซ่อนสกอร์บอร์ดและเลเยอร์อื่นจนกว่ารีเพลย์จะจบ</td></tr>
+      <tr><td>ให้ OBS บันทึกรีเพลย์และสลับซีนอัตโนมัติ</td><td>ปิดไว้ = แสดงแค่กราฟิก (ผู้คุม OBS สลับภาพเอง) เปิด = สั่ง OBS ตามขั้นตอนด้านล่าง</td></tr>
+    </tbody>
+  </table>
+  <h3>ตั้งค่า OBS สำหรับโหมดสั่งอัตโนมัติ (ทำครั้งเดียว)</h3>
+  <ol>
+    <li>Settings → Output → <b>Replay Buffer</b> เปิดใช้งาน ตั้งความยาวมากกว่าความยาวรีเพลย์ในแอป เช่น 20 วินาที แล้วกด Start Replay Buffer</li>
+    <li>สร้างซีนชื่อ <b>Replay</b> (หรือชื่อที่ตั้งในแอป) ใส่แหล่งภาพที่เล่นคลิปรีเพลย์ล่าสุดแบบช้า เช่น ปลั๊กอิน Replay Source ตั้งให้โหลดคลิปล่าสุดเมื่อซีนแสดง</li>
+    <li>ถ้าต้องการความเร็วต่างกัน สร้างซีน <code>Replay 25</code>, <code>Replay 50</code>, <code>Replay 75</code> ระบบจะเลือกซีนตามความเร็วที่กด ถ้าไม่มีจะใช้ซีน <code>Replay</code></li>
+    <li>ใน Browser Source ของ Overlay ตั้ง <b>Page permissions</b> เป็นระดับที่สลับซีนได้ (Advanced access to OBS)</li>
+    <li>ใส่ Browser Source ของ Overlay ไว้ในซีน Replay ด้วย เพื่อให้กราฟิกขึ้นบนภาพรีเพลย์</li>
+  </ol>
+  <p>ป้ายสถานะในแผงบอกว่าพบ OBS กี่เครื่อง สิทธิ์พอไหม Replay Buffer ทำงานไหม และตอนนี้อยู่ซีนไหน ถ้า Replay Buffer ปิดอยู่ กดปุ่ม <b>เปิด Replay Buffer</b> ได้จากแผง</p>
+  <div class="warn">ภาพช้าจะลื่นแค่ไหนขึ้นกับเฟรมเรตของกล้อง กล้อง 30 fps เล่นที่ 50% จะดูกระตุก ควรใช้ 60 fps ขึ้นไป และทดลองกับเครื่อง OBS จริงก่อนใช้ในงาน</div>
 </section>
 
 <section id="layers">
