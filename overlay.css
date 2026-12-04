@@ -86,3 +86,17 @@
 .ckx .to em{color:#fff;font-size:24px;margin-right:6px;white-space:nowrap}
 .ckx .to i{min-width:40px;height:40px;padding:0 6px;border-radius:20px;display:grid;place-items:center;font-style:normal;font-size:22px;background:#ffffff45}
 .ckx .to i.x4{background:#2e9e57}.ckx .to i.xw{background:#d6332f}.ckx .to i.xx{background:#e0a020;color:#111;font-size:17px}
+/* custom layers: text, image/sponsor, ticker (inline styles from the layer's settings override these) */
+.ctext{background:var(--p);color:var(--t);border-radius:12px;padding:16px 30px;box-shadow:0 10px 28px #0007;font-family:Prompt;line-height:1.25;max-width:1840px;box-sizing:border-box}
+.ctext b{display:block;font-size:44px}
+.ctext span{display:block;font-size:28px;opacity:.85}
+.cimgw{display:inline-flex;flex-direction:column;align-items:center;gap:8px;font-family:Prompt}
+.cimgw small{font-size:20px;font-weight:600;letter-spacing:.04em}
+.cimg{display:block;height:auto;max-height:600px;object-fit:contain}
+.cph{width:300px;height:160px;border:4px dashed #fff9;color:#fff;display:grid;place-items:center;font:600 30px Prompt;background:#0005;border-radius:12px}
+.tick{display:flex;align-items:stretch;width:1840px;height:64px;background:var(--p);color:var(--t);box-shadow:0 10px 28px #0007;font-family:Prompt;overflow:hidden;border-radius:8px}
+.tick .lab{flex:none;background:var(--ac);color:var(--p2);font-weight:700;font-size:30px;padding:0 24px;display:grid;place-items:center;white-space:nowrap}
+.tick .tk{flex:1;overflow:hidden;display:flex;align-items:center}
+.tick .tk div{white-space:nowrap;font-size:30px;padding-left:100%;animation:tk linear infinite}
+.tick .tk i{font-style:normal;font-size:.6em;vertical-align:middle}
+@keyframes tk{to{transform:translateX(-100%)}}

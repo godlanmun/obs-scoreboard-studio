@@ -134,6 +134,14 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
 .rst[data-confirm="1"]{background:#c0392b!important;color:#fff!important}
 .navl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:600;text-decoration:none;margin-top:10px}
 .navl:hover{background:var(--goldbg)}
+.fl1{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs span{position:relative;width:72px;height:72px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;padding:4px;background:repeating-conic-gradient(#8882 0 25%,transparent 0 50%) 0 0/12px 12px}
+.thumbs img{max-width:100%;max-height:100%}
+.thumbs button{position:absolute;top:-8px;right:-8px;min-height:26px;width:26px;padding:0;justify-content:center;border-radius:50%;font-size:16px}
+details.sty{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:10px}
+details.sty[open]{display:grid}details.sty summary{cursor:pointer;font-weight:600;min-height:32px}
+.insp input:disabled{opacity:.35}
 .setclk{display:flex;gap:8px}.setclk input{max-width:130px}
 #layers li{grid-template-columns:auto 1fr auto!important;cursor:pointer}
 #layers .nm{font-weight:500}#layers .nm small{color:var(--mute);font-weight:400}
@@ -271,6 +279,16 @@ function renderList(){
     `<span class="sep"></span><button data-qall="1">แสดงทั้งหมด</button><button data-qall="0">ซ่อนทั้งหมด</button>`;
   renderInsp();
 }
+const STYLE_KEYS=new Set(['useTheme','bg','bgOp','fg','ac','font','radius','shadow']);
+function cField(c,[k,label,t,a,b,u]){
+  const v=c[k],off=c.useTheme&&['bg','bgOp','fg','ac','lf'].includes(k)?'disabled':'';
+  if(t==='check')return `<label class="chk"><input type="checkbox" data-c="${k}" data-ct="check" ${v?'checked':''}> ${label}</label>`;
+  if(t==='color')return `<label class="crow">${label}<input type="color" data-c="${k}" data-ct="color" value="${esc(/^#[0-9a-f]{6}$/i.test(v)?v:'#000000')}" ${off}></label>`;
+  if(t==='range')return `<label class="rng">${label}<input type="range" min="${a}" max="${b}" data-c="${k}" data-ct="range" data-u="${u}" value="${esc(v)}" ${off}><b>${esc(v)}${u}</b></label>`;
+  if(t==='sel')return `<label class="fl1">${label}<select data-c="${k}" data-ct="sel">${a.map(([o,n])=>`<option value="${esc(o)}" ${String(v??'')===String(o)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+  if(t==='area')return `<label class="fl1">${label}<textarea data-c="${k}" maxlength="${a}" rows="3">${esc(v)}</textarea></label>`;
+  return `<label class="fl1">${label}<input type="text" data-c="${k}" maxlength="${a}" value="${esc(v)}"></label>`;
+}
 function renderInsp(){
   const box=$('#insp');const l=allLayers().find(x=>x.id===sel);
   if(!l){box.innerHTML=`<div class="insp"><p>เลือกเลเยอร์จากรายการ หรือคลิกกราฟิกบนจอ เพื่อปรับตำแหน่ง ขนาด ความทึบ และเนื้อหาแบบละเอียด</p></div>`;return}
@@ -278,10 +296,14 @@ function renderInsp(){
   const anc=[['↖',0,0],['↑',1,0],['↗',2,0],['←',0,1],['•',1,1],['→',2,1],['↙',0,2],['↓',1,2],['↘',2,2]];
   let extra='';
   if(c){
+    const fs=CUSTOM[c.type].fields,content=fs.filter(f=>!STYLE_KEYS.has(f[0])),style=fs.filter(f=>STYLE_KEYS.has(f[0]));
     extra=`<div class="fld"><label>ชื่อเลเยอร์<input type="text" maxlength="24" data-c="name" value="${esc(c.name)}"></label></div>`;
-    if(c.type==='text')extra+=`<div class="fld"><label>หัวเรื่อง<input type="text" maxlength="80" data-c="title" value="${esc(c.title)}"></label><label>บรรทัดรอง<input type="text" maxlength="100" data-c="sub" value="${esc(c.sub)}"></label></div>`;
-    if(c.type==='image')extra+=`<div class="btns"><label class="fbtn">${c.img?'เปลี่ยนรูป':'อัปโหลดรูป'}<input type="file" accept="image/*" data-cimg></label>${c.img?'<button data-cimgdel>ลบรูป</button>':''}</div>`;
-    if(c.type==='ticker')extra+=`<div class="fld"><label>ป้ายหัว<input type="text" maxlength="20" data-c="label" value="${esc(c.label)}"></label><label>วินาทีต่อรอบ<input type="number" min="5" max="120" data-c="dur" value="${esc(c.dur)}"></label></div><label class="fld" style="font-size:13px;color:var(--mute)">ข้อความวิ่ง<input type="text" maxlength="300" data-c="text" value="${esc(c.text)}"></label>`;
+    if(c.type==='image'){const imgs=c.imgs||[];
+      extra+=`<div class="thumbs">${imgs.map((d,i)=>`<span><img src="${esc(d)}" alt="รูปที่ ${i+1}"><button data-cimgdel="${i}" aria-label="ลบรูปที่ ${i+1}">×</button></span>`).join('')}</div>
+        <div class="btns">${imgs.length<8?`<label class="fbtn">+ เพิ่มรูป (เลือกได้หลายรูป, สูงสุด 8)<input type="file" accept="image/*" multiple data-cimg></label>`:''}</div>
+        <p style="margin:0">ใส่หลายรูปแล้วระบบจะสลับให้อัตโนมัติ เหมาะกับโลโก้สปอนเซอร์หลายราย</p>`}
+    extra+=content.map(f=>cField(c,f)).join('');
+    extra+=`<details class="sty" open><summary>สไตล์: สี ฟอนต์ และกรอบ</summary>${style.map(f=>cField(c,f)).join('')}</details>`;
   }
   box.innerHTML=`<div class="insp"><h3>ตั้งค่า: ${esc(l.name)}</h3>
     <div class="fld"><label>X (px)<input type="number" data-p="x" value="${L.x}"></label><label>Y (px)<input type="number" data-p="y" value="${L.y}"></label></div>
@@ -290,7 +312,7 @@ function renderInsp(){
     <div class="ancw"><div class="anc">${anc.map(([t,x,y])=>`<button data-anc="${x},${y}" aria-label="ชิดตำแหน่ง ${x},${y}">${t}</button>`).join('')}</div>ชิดขอบจอ (เว้นขอบ 48 px)</div>
     <label class="chk"><input type="checkbox" data-p="lock" ${L.lock?'checked':''}> ล็อกตำแหน่ง (กันลากพลาด)</label>
     ${extra}
-    ${c?`<div class="btns"><button class="dang" data-del>ลบเลเยอร์นี้</button></div>`:''}</div>`;
+    ${c?`<div class="btns"><button data-dup>ทำสำเนาเลเยอร์</button><button class="dang" data-del>ลบเลเยอร์นี้</button></div>`:''}</div>`;
 }
 function renderColors(){
   const t=cfg().theme;
@@ -400,17 +422,25 @@ $('#insp').addEventListener('input',e=>{
   if(p==='x'||p==='y'){L[p]=Math.round(Number(t.value)||0);place();save();return}
   if(p==='s'||p==='op'){L[p]=t.value/100;t.nextElementSibling.textContent=t.value+'%';place();save();return}
   if(p==='lock'){L.lock=t.checked;place();save();renderList();return}
-  const k=t.dataset.c;if(k){const c=cfg().custom.find(x=>x.id===sel);if(!c)return;c[k]=k==='dur'?Math.min(120,Math.max(5,Number(t.value)||20)):t.value;paint();save();if(k==='name')renderListOnly()}
+  const k=t.dataset.c;if(k){const c=cfg().custom.find(x=>x.id===sel);if(!c)return;const ct=t.dataset.ct;
+    c[k]=ct==='check'?t.checked:ct==='range'?Number(t.value):t.value;
+    if(ct==='range'&&t.nextElementSibling)t.nextElementSibling.textContent=t.value+(t.dataset.u||'');
+    paint();save();if(k==='name')renderListOnly();if(k==='useTheme')renderInsp()}
 });
 function renderListOnly(){const keep=document.activeElement?.dataset?.c;renderList();if(keep){const el=$(`#insp [data-c="${keep}"]`);if(el){el.focus();el.setSelectionRange?.(el.value.length,el.value.length)}}}
-$('#insp').addEventListener('change',e=>{if(e.target.dataset.cimg===undefined||!e.target.files[0])return;const c=cfg().custom.find(x=>x.id===sel);
-  readLogo(e.target.files[0],d=>{if(!d){$('#warn').textContent='อ่านไฟล์ภาพนี้ไม่ได้';return}c.img=d;paint();renderInsp();save()},420)});
+$('#insp').addEventListener('change',e=>{if(e.target.dataset.cimg===undefined||!e.target.files.length)return;const c=cfg().custom.find(x=>x.id===sel);if(!c)return;
+  c.imgs=c.imgs||[];const files=[...e.target.files].slice(0,8-c.imgs.length);
+  for(const f of files)readLogo(f,d=>{if(!d){$('#warn').textContent='อ่านไฟล์ภาพบางรูปไม่ได้';return}if(c.imgs.length<8)c.imgs.push(d);paint();renderInsp();save()},600)});
 $('#insp').addEventListener('click',e=>{
   const L=cfg().layers[sel];if(!L)return;
   const a=e.target.closest('[data-anc]');
   if(a){const[ax,ay]=a.dataset.anc.split(',').map(Number),el=stage.querySelector(`.layer[data-id="${sel}"]`);const w=el.offsetWidth*L.s,h=el.offsetHeight*L.s,m=48;
     L.x=Math.round(ax===0?m:ax===1?(1920-w)/2:1920-w-m);L.y=Math.round(ay===0?m:ay===1?(1080-h)/2:1080-h-m);place();renderInsp();save();return}
-  if(e.target.closest('[data-cimgdel]')){const c=cfg().custom.find(x=>x.id===sel);c.img='';paint();renderInsp();save();return}
+  const di=e.target.closest('[data-cimgdel]');
+  if(di){const c=cfg().custom.find(x=>x.id===sel);c.imgs.splice(Number(di.dataset.cimgdel),1);paint();renderInsp();save();return}
+  if(e.target.closest('[data-dup]')){const C=cfg(),c=C.custom.find(x=>x.id===sel);if(!c)return;const id='c'+Date.now().toString(36);
+    C.custom.push({...clone(c),id,name:c.name+' (สำเนา)'});const zmax=Math.max(0,...Object.values(C.layers).map(v=>v.z||0));
+    C.layers[id]={...L,x:L.x+30,y:L.y+30,z:zmax+1,lock:false};sel=id;build();return}
   if(e.target.closest('[data-del]')){const c=cfg();c.custom=c.custom.filter(x=>x.id!==sel);delete c.layers[sel];sel=null;build()}
 });
 document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{

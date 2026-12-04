@@ -145,20 +145,47 @@ const SP={
 const defLayers=k=>Object.fromEntries(SP[k].layers.map((l,i)=>[l.id,{x:l.x,y:l.y,s:1,on:l.on!==false,z:i+1,op:1,lock:false}]));
 const FONTS=[["'Barlow Condensed'",'Barlow Condensed'],["Oswald",'Oswald'],["Kanit",'Kanit (ไทย)'],["Prompt",'Prompt (ไทย)']];
 const okImg=v=>typeof v==='string'&&/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/.test(v)?v:'';
+/* ---------- custom layers: text, image/sponsor, ticker ---------- */
+const hexOk=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
+const rgba=(h,op)=>{h=hexOk(h,'#000000');const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${Math.max(0,Math.min(100,Number(op)??100))/100})`};
+const num=(v,lo,hi,f)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):f};
+const FONT_OPTS=[['','ตามธีม'],...FONTS];
+const ff=c=>FONTS.some(f=>f[0]===c.font)?`font-family:${c.font},Prompt,sans-serif;`:'';
+const shadow=c=>c.shadow?'box-shadow:0 10px 28px #0007;':'box-shadow:none;';
+/* colours: when "ใช้สีตามธีม" is on, theme variables win */
+const pal=c=>c.useTheme?{bg:`var(--p)`,fg:'var(--t)',ac:'var(--ac)',lf:'var(--p2)'}:{bg:rgba(c.bg,c.bgOp),fg:hexOk(c.fg,'#ffffff'),ac:hexOk(c.ac,'#c9a227'),lf:hexOk(c.lf,'#111111')};
+const STYLE_FIELDS=[['useTheme','ใช้สีตามธีม','check'],['bg','สีพื้นหลัง','color'],['bgOp','ความทึบพื้นหลัง','range',0,100,'%'],['fg','สีตัวอักษร','color'],['ac','สีเน้น/แถบป้าย','color'],['font','ฟอนต์','sel',FONT_OPTS],['radius','มุมโค้ง','range',0,60,'px'],['shadow','เงา','check']];
+const STYLE_D={useTheme:false,bg:'#14171f',bgOp:92,fg:'#ffffff',ac:'#c9a227',lf:'#111111',font:'',radius:12,shadow:true};
 const CUSTOM={
-  text:{name:'ข้อความ',d:{title:'ขอบคุณผู้ชมทุกท่าน',sub:'ติดตามการแข่งขันได้ทุกวันเสาร์'},x:100,y:300,
-    r:c=>`<div class="ctext"><b>${esc(c.title)}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}</div>`},
-  image:{name:'รูป/สปอนเซอร์',d:{img:''},x:1560,y:60,
-    r:c=>c.img?`<img class="cimg" src="${esc(c.img)}" alt="">`:`<div class="cph">อัปโหลดรูป</div>`},
-  ticker:{name:'ข้อความวิ่ง',d:{label:'ข่าวสาร',text:'ผลการแข่งขันรอบแรกจะประกาศหลังจบเกม · ขอเชิญชมพิธีมอบรางวัลเวลา 18:00 น.',dur:20},x:40,y:1000,
-    r:c=>`<div class="tick"><span class="lab">${esc(c.label)}</span><div class="tk"><div style="animation-duration:${Number(c.dur)||20}s">${esc(c.text)}</div></div></div>`}
+  text:{name:'ข้อความ',x:100,y:300,
+    d:{...STYLE_D,title:'ขอบคุณผู้ชมทุกท่าน',sub:'ติดตามการแข่งขันได้ทุกวันเสาร์',ts:44,ss:28,align:'left',w:0,bar:true,upper:false,pad:18},
+    fields:[['title','หัวเรื่อง','text',80],['sub','บรรทัดรอง','text',120],['ts','ขนาดหัวเรื่อง','range',20,120,'px'],['ss','ขนาดบรรทัดรอง','range',14,80,'px'],
+      ['align','จัดข้อความ','sel',[['left','ชิดซ้าย'],['center','กึ่งกลาง'],['right','ชิดขวา']]],['w','ความกว้าง (0 = พอดีข้อความ)','range',0,1840,'px'],['pad','ระยะขอบใน','range',0,60,'px'],
+      ['bar','แถบสีเน้นด้านซ้าย','check'],['upper','ตัวพิมพ์ใหญ่ทั้งหมด','check']],
+    r:c=>{const p=pal(c);return `<div class="ctext" style="background:${p.bg};color:${p.fg};text-align:${['left','center','right'].includes(c.align)?c.align:'left'};${num(c.w,0,1840,0)?`width:${num(c.w,0,1840,0)}px;`:''}padding:${num(c.pad,0,60,18)}px ${num(c.pad,0,60,18)+12}px;border-radius:${num(c.radius,0,60,12)}px;border-left:${c.bar?`14px solid ${p.ac}`:'0'};${shadow(c)}${ff(c)}${c.upper?'text-transform:uppercase;':''}"><b style="font-size:${num(c.ts,20,120,44)}px">${esc(c.title)}</b>${c.sub?`<span style="font-size:${num(c.ss,14,80,28)}px">${esc(c.sub)}</span>`:''}</div>`}},
+  image:{name:'รูป/สปอนเซอร์',x:1540,y:60,
+    d:{...STYLE_D,imgs:[],cap:'',int:5,iw:300,box:false,pad:12,bg:'#ffffff',bgOp:100,fg:'#111111'},
+    fields:[['cap','ข้อความกำกับ (เช่น SPONSORED BY)','text',40],['iw','ความกว้างรูป','range',40,900,'px'],['int','สลับรูปทุก (วินาที)','range',2,60,'s'],
+      ['box','มีกรอบพื้นหลัง','check'],['pad','ระยะขอบใน','range',0,60,'px']],
+    r:c=>{const imgs=(c.imgs||[]).filter(Boolean);const p=pal(c);
+      if(!imgs.length)return `<div class="cph">อัปโหลดรูป</div>`;
+      const i=Math.floor(now()/1000/num(c.int,2,60,5))%imgs.length;
+      return `<div class="cimgw" style="${c.box?`background:${p.bg};padding:${num(c.pad,0,60,12)}px;`:''}border-radius:${num(c.radius,0,60,12)}px;${c.box?shadow(c):''}color:${p.fg};${ff(c)}">${c.cap?`<small>${esc(c.cap)}</small>`:''}<img class="cimg" style="width:${num(c.iw,40,900,300)}px" src="${esc(imgs[i])}" alt=""></div>`}},
+  ticker:{name:'ข้อความวิ่ง',x:40,y:1000,
+    d:{...STYLE_D,label:'ข่าวสาร',text:'ผลการแข่งขันรอบแรกจะประกาศหลังจบเกม\nขอเชิญชมพิธีมอบรางวัลเวลา 18:00 น.',dur:20,fs:30,h:64,w:1840,dir:'left',showLabel:true,lf:'#111111',radius:8},
+    fields:[['label','ป้ายหัว','text',24],['text','ข้อความ (ขึ้นบรรทัดใหม่ = ข้อความถัดไป)','area',600],['showLabel','แสดงป้ายหัว','check'],
+      ['dur','วินาทีต่อรอบ (น้อย = เร็ว)','range',5,120,'s'],['dir','ทิศทาง','sel',[['left','วิ่งไปซ้าย'],['right','วิ่งไปขวา']]],
+      ['fs','ขนาดตัวอักษร','range',16,72,'px'],['h','ความสูงแถบ','range',36,140,'px'],['w','ความกว้างแถบ','range',300,1920,'px'],['lf','สีตัวอักษรป้ายหัว','color']],
+    r:c=>{const p=pal(c);const msgs=String(c.text||'').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join(`<i style="color:${p.ac}"> ● </i>`);
+      return `<div class="tick" style="width:${num(c.w,300,1920,1840)}px;height:${num(c.h,36,140,64)}px;background:${p.bg};color:${p.fg};border-radius:${num(c.radius,0,60,8)}px;${shadow(c)}${ff(c)}">${c.showLabel!==false&&c.label?`<span class="lab" style="background:${p.ac};color:${p.lf};font-size:${num(c.fs,16,72,30)}px">${esc(c.label)}</span>`:''}<div class="tk"><div style="font-size:${num(c.fs,16,72,30)}px;animation-duration:${num(c.dur,5,120,20)}s;animation-direction:${c.dir==='right'?'reverse':'normal'}">${msgs}</div></div></div>`}}
 };
+for(const t of Object.values(CUSTOM))t.fields=[...t.fields,...STYLE_FIELDS];
 const custLayer=c=>({id:c.id,name:c.name,custom:c,r:()=>CUSTOM[c.type].r(c)});
 const clone=o=>JSON.parse(JSON.stringify(o));
 function defCfg(k){const d=SP[k];return{theme:{...PRESETS['บูรพา เทา-ทอง']},rules:{...d.rules},teams:clone(d.teams),event:{...d.event},logos:{home:'',away:'',comp:''},layers:defLayers(k),custom:[],font:"'Barlow Condensed'"}}
 function mergeCfg(d,s){
   const L={...d.layers};for(const[k,v]of Object.entries(s.layers||{}))if(v&&typeof v==='object')L[k]={...(L[k]||{s:1,on:true,z:50,op:1,lock:false}),...v};
-  const custom=(Array.isArray(s.custom)?s.custom:d.custom).filter(c=>c&&CUSTOM[c.type]&&/^c[\w]+$/.test(c.id)).map(c=>({...CUSTOM[c.type].d,...c,img:okImg(c.img)}));
+  const custom=(Array.isArray(s.custom)?s.custom:d.custom).filter(c=>c&&CUSTOM[c.type]&&/^c[\w]+$/.test(c.id)).map(c=>{const o={...CUSTOM[c.type].d,...c};if(c.type==='image'){o.imgs=[...(Array.isArray(c.imgs)?c.imgs:[]),c.img].map(okImg).filter(Boolean).slice(0,8)}delete o.img;return o});
   for(const c of custom)if(!L[c.id])L[c.id]={x:CUSTOM[c.type].x,y:CUSTOM[c.type].y,s:1,on:true,z:50,op:1,lock:false};
   return{theme:{...d.theme,...s.theme},rules:{...d.rules,...s.rules},teams:{home:{...d.teams.home,...s.teams?.home},away:{...d.teams.away,...s.teams?.away}},event:{...d.event,...s.event},
     logos:Object.fromEntries(Object.keys(d.logos).map(k=>[k,okImg(s.logos?.[k])])),layers:L,custom,font:FONTS.some(f=>f[0]===s.font)?s.font:d.font};
