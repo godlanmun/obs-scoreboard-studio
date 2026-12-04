@@ -1,0 +1,143 @@
+/* Shared scoreboard model + renderers. Used by index.html (studio) and overlay.html (OBS). */
+(function(){
+let OFF=0;
+const now=()=>Date.now()+OFF;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const PRESETS={
+  'บูรพา เทา-ทอง':{h:'#c9a227',a:'#5f6f80',p:'#2e3035',p2:'#141518',t:'#ffffff',ac:'#c9a227'},
+  'น้ำเงินสนาม':{h:'#c8102e',a:'#1f6feb',p:'#0f1b3d',p2:'#060d22',t:'#ffffff',ac:'#ffd400'},
+  'ม่วงลีก':{h:'#d7263d',a:'#3a86ff',p:'#4b1d6e',p2:'#250b3a',t:'#ffffff',ac:'#f7b32b'},
+  'ขาว-ดำ':{h:'#e4002b',a:'#1d4ed8',p:'#ffffff',p2:'#111111',t:'#111111',ac:'#ffcc00'}
+};
+const CK=[['h','สีทีมเหย้า'],['a','สีทีมเยือน'],['p','พื้นแถบหลัก'],['p2','พื้นแถบรอง (เวลา/อินนิ่ง)'],['t','ตัวอักษรบนแถบหลัก'],['ac','สีเน้น']];
+
+/* ---------- clock helpers ---------- */
+const ms=c=>Math.max(0,c.run?c.base+c.dir*(now()-c.t0):c.base);
+const freeze=c=>{c.base=ms(c);c.run=false};
+const go=c=>{c.t0=now();c.run=true};
+const fDown=m=>m<60000?(m/1000).toFixed(1):Math.floor(Math.ceil(m/1000)/60)+':'+pad(Math.ceil(m/1000)%60);
+const fUp=m=>{const s=Math.floor(m/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
+const ord=n=>n+(n%100>=11&&n%100<=13?'TH':['TH','ST','ND','RD'][n%10]||'TH');
+const plen=(R,p)=>(p<=R.periods?R.len:R.ot)*60000;
+const perLabel=(k,R,p)=>p<=R.periods?(R.periods===2?p+'H':ord(p)):(k==='football'?'ET':'OT')+(p-R.periods>1||k==='football'?p-R.periods:'');
+const clockTxt=(s)=>s.clock.dir<0?fDown(ms(s.clock)):fUp(ms(s.clock));
+function startPeriod(k,s,R){
+  s.clock.run=false;s.clock.dir=R.dir==='up'?1:-1;
+  let b=0;if(R.dir==='down')b=plen(R,s.period);else if(k==='football')for(let i=1;i<s.period;i++)b+=plen(R,i);
+  s.clock.base=b;
+  if(s.shot){s.shot.run=false;s.shot.base=R.shot*1000}
+}
+
+/* ---------- logos ---------- */
+const initials=t=>{t=String(t||'').trim();const w=t.split(/\s+/).filter(Boolean);return(w.length>1?w.map(x=>x[0]).join(''):t).slice(0,3).toUpperCase()};
+function logo(c,k,size,bg){
+  const d=c.logos[k];const label=k==='comp'?c.event.name:c.teams[k].code;
+  const inner=d?`<img src="${esc(d)}" alt="">`:`<span class="ini" style="background:${bg}">${esc(initials(label))}</span>`;
+  return `<span class="lg" style="width:${size}px;height:${size}px;font-size:${Math.round(size*(initials(label).length>2?.27:.38))}px">${inner}</span>`;
+}
+
+/* ---------- shared layers ---------- */
+const L_title={id:'title',name:'ชื่อรายการ',r:(s,c)=>`<div class="evt">${logo(c,'comp',64,'var(--ac)')}<div><b>${esc(c.event.name)}</b><span>${esc(c.event.info)}</span></div></div>`};
+const L_lower={id:'lower',name:'Lower third',r:s=>`<div class="lower"><i></i><div><b>${esc(s.ln)}</b><span>${esc(s.li)}</span></div></div>`};
+const pos=(l,x,y,on=true)=>({...l,x,y,on});
+
+/* ---------- sports ---------- */
+const baseLayers=[
+  {id:'title',name:'แถบชื่อรายการ',x:96,y:44,r:(s,c)=>`<div class="sbt">${esc(c.event.name)}<span>${esc(c.event.info)}</span></div>`},
+  {id:'strip',name:'แถบทีมและคะแนน',x:96,y:78,r:(s,c)=>{const tm=(k,v,sc)=>{const t=c.teams[k];return `<div class="tm" style="--c:var(--${v})">${logo(c,k,44,'#0003')}${t.rank?`<small>${esc(t.rank)}</small>`:''}<b>${esc(t.name||t.code)}</b><em>${sc}</em></div>`};return `<div class="sbs">${tm('away','a',s.as)}${tm('home','h',s.hs)}</div>`}},
+  {id:'inn',name:'อินนิ่ง ▲▼',x:736,y:44,r:s=>`<div class="sbi"><i class="tri u ${s.top?'on':''}"></i><b>${s.inning}</b><i class="tri d ${s.top?'':'on'}"></i></div>`},
+  {id:'bases',name:'ฐานและเอาต์',x:792,y:44,r:(s,c,R)=>{const p=[[50,14],[28,36],[72,36]];return `<div class="sbb"><svg width="100" height="56" viewBox="0 0 100 56">${[[72,36,0],[50,14,1],[28,36,2]].map(([x,y,i])=>`<rect x="-11" y="-11" width="22" height="22" transform="translate(${x} ${y}) rotate(45)" style="fill:${s.bases[i]?'var(--ac)':'#ffffff30'}"/>`).join('')}</svg><span class="outs">${Array.from({length:R.outs-1},(_,i)=>`<u class="${i<s.o?'on':''}"></u>`).join('')}</span></div>`}},
+  {id:'count',name:'Ball-Strike + ความเร็วลูก',x:892,y:44,r:(s,c,R)=>`<div class="sbc"><b>${s.b}-${s.st}</b><span>${s.speed?esc(s.speed):'–'}<small>${esc(R.unit.toUpperCase())}</small></span></div>`}
+];
+const baseCtl=[['เหย้า +1','hs',1],['เหย้า −1','hs',-1],['เยือน +1','as',1],['เยือน −1','as',-1],['|'],['ครึ่งอินนิ่งถัดไป','half'],['Ball','b'],['Strike','st'],['Out','o'],['|'],['ฐาน 1','base',0],['ฐาน 2','base',1],['ฐาน 3','base',2],['ล้างฐาน','bclr']];
+const baseRules=[['innings','จำนวนอินนิ่ง','n',1,15],['balls','Ball จนได้วอล์ก','n',1,6],['strikes','Strike จนสไตรก์เอาต์','n',1,5],['outs','เอาต์ต่อครึ่งอินนิ่ง','n',1,5],['unit','หน่วยความเร็วลูก','s',[['km/h','km/h'],['mph','mph']]]];
+const clockRules=[['dir','การนับเวลา','s',[['down','นับถอยหลัง'],['up','นับขึ้น']]],['periods','จำนวนช่วง (ควอเตอร์/ครึ่ง)','n',1,8],['len','นาทีต่อช่วง','n',1,90],['ot','นาทีต่อเวลาพิเศษ','n',1,30]];
+
+const SP={
+ basketball:{name:'บาสเกตบอล',bg:'bg-basket',clock:true,
+  rules:{dir:'down',periods:4,len:10,ot:5,shot:24,shotS:14,bonus:5},
+  rf:[...clockRules,['shot','Shot clock (วินาที, 0 = ปิด)','n',0,60],['shotS','Shot clock แบบสั้น','n',0,60],['bonus','ฟาวล์ทีมครบแล้วเข้าโบนัส','n',1,15]],
+  teams:{home:{code:'BUU',name:'BURAPHA',rank:''},away:{code:'SWU',name:'SRINAKHARIN',rank:''}},
+  event:{name:'กีฬามหาวิทยาลัย 2569',info:'รอบรองชนะเลิศ'},
+  noTeamLogo:true,
+  layers:[{id:'bug',name:'สกอร์บั๊ก (มุมจอ)',x:1350,y:888,r:(s,c,R)=>{
+      const row=(k,v,sc,f)=>`<div class="bkr" style="--c:var(--${v})"><b class="tn">${esc(c.teams[k].code)}</b><b class="sc">${sc}</b><b class="fl ${f>=R.bonus?'bn':''}">${f}</b></div>`;
+      return `<div class="bk"><div>${row('home','h',s.hs,s.hf)}<div class="bkm"><i></i><span>FOULS</span></div>${row('away','a',s.as,s.af)}</div><div class="bkc"><b>${clockTxt(s)}</b><span>${perLabel('basketball',R,s.period)}${R.shot?`<em>:${pad(Math.ceil(ms(s.shot)/1000))}</em>`:''}</span></div></div>`}},
+    pos(L_title,40,40),pos(L_lower,40,888,false)],
+  init:()=>({hs:0,as:0,hf:0,af:0,period:1,clock:{run:false,base:0,t0:0,dir:-1},shot:{run:false,base:0,t0:0,dir:-1},ln:'#21 สมหญิง ใจดี',li:'12 แต้ม · 5 รีบาวด์'}),
+  ctl:[['เหย้า +1','hs',1],['+2','hs',2],['+3','hs',3],['−1','hs',-1],['|'],['เยือน +1','as',1],['+2','as',2],['+3','as',3],['−1','as',-1],['|'],['เริ่ม/หยุดเวลา','clock'],['ช่วงถัดไป','period'],['Shot เต็ม','shot','full'],['Shot สั้น','shot','short'],['|'],['ฟาวล์เหย้า +1','hf'],['ฟาวล์เยือน +1','af'],['ล้างฟาวล์','fr']],
+  fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]},
+ football:{name:'ฟุตบอล',bg:'bg-foot',clock:true,
+  rules:{dir:'up',periods:2,len:45,ot:15},rf:clockRules,
+  teams:{home:{code:'BUU',name:'BURAPHA FC',rank:''},away:{code:'KKU',name:'KHON KAEN',rank:''}},
+  event:{name:'ฟุตบอลประเพณี',info:'นัดชิงชนะเลิศ'},
+  layers:[
+    {id:'bar',name:'แถบสกอร์',x:100,y:60,r:(s,c)=>`<div class="fb">${logo(c,'home',52,'var(--h)')}<b class="n">${esc(c.teams.home.code)}</b><i style="--c:var(--h)"></i><b class="s">${s.hs}</b><span class="cmp">${logo(c,'comp',60,'var(--ac)')}</span><b class="s">${s.as}</b><i style="--c:var(--a)"></i><b class="n">${esc(c.teams.away.code)}</b>${logo(c,'away',52,'var(--a)')}</div>`},
+    {id:'clock',name:'เวลา',x:337,y:124,r:(s,c,R)=>`<div class="fcl"><small>${perLabel('football',R,s.period)}</small>${clockTxt(s)}</div>`},
+    {id:'added',name:'ทดเวลา',x:513,y:124,r:s=>`<div class="fad ${s.added?'':'off'}">+${s.added}</div>`},
+    pos(L_title,1380,40,false),pos(L_lower,100,900)],
+  init:()=>({hs:1,as:0,period:1,clock:{run:false,base:0,t0:0,dir:1},added:0,ln:'ประตู! #9 ธนพล ศรีสุข',li:'นาทีที่ 23 · ยิงเข้ามุมขวา'}),
+  ctl:[['เหย้า +1','hs',1],['เหย้า −1','hs',-1],['เยือน +1','as',1],['เยือน −1','as',-1],['|'],['เริ่ม/หยุดเวลา','clock'],['ช่วงถัดไป','period'],['ทดเวลา +1','added',1],['ทดเวลา −1','added',-1]],
+  fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]},
+ baseball:{name:'เบสบอล',bg:'bg-base',
+  rules:{innings:9,balls:4,strikes:3,outs:3,unit:'km/h'},rf:baseRules,
+  teams:{home:{code:'BUU',name:'BURAPHA',rank:'2'},away:{code:'CMU',name:'CHIANG MAI',rank:'5'}},
+  event:{name:'Thailand University Baseball',info:'เกม 1 จาก 3'},
+  layers:baseLayers,init:()=>({hs:3,as:2,inning:5,top:true,b:1,st:1,o:1,bases:[1,0,1],speed:'118'}),ctl:baseCtl,fields:[['speed','ความเร็วลูกล่าสุด']]},
+ softball:{name:'ซอฟต์บอล',bg:'bg-soft',
+  rules:{innings:7,balls:4,strikes:3,outs:3,unit:'km/h'},rf:baseRules,
+  teams:{home:{code:'BUU',name:'BURAPHA',rank:'1'},away:{code:'TU',name:'THAMMASAT',rank:'10'}},
+  event:{name:'National Championship',info:'Best of 3: Game 1'},
+  layers:baseLayers,init:()=>({hs:4,as:8,inning:7,top:true,b:1,st:1,o:0,bases:[0,1,0],speed:'105'}),ctl:baseCtl,fields:[['speed','ความเร็วลูกล่าสุด']]},
+ volleyball:{name:'วอลเลย์บอล',bg:'bg-volley',
+  rules:{bestOf:5,pts:25,last:15,by:2},
+  rf:[['bestOf','จำนวนเซตสูงสุด','s',[[1,'1 เซต'],[3,'ชนะ 2 ใน 3'],[5,'ชนะ 3 ใน 5']]],['pts','แต้มต่อเซต','n',5,50],['last','แต้มเซตตัดสิน','n',5,50],['by','ต้องนำอย่างน้อย (แต้ม)','n',1,3]],
+  teams:{home:{code:'BUU',name:'BURAPHA',rank:''},away:{code:'MU',name:'MAHIDOL',rank:''}},
+  event:{name:'วอลเลย์บอลชิงแชมป์',info:'รอบชิงชนะเลิศ'},
+  layers:[
+    {id:'bar',name:'แถบสกอร์ (กลางล่าง)',x:477,y:970,r:(s,c)=>{const nm=(k,v)=>`<b class="vn" style="--c:var(--${v})">${k==='home'&&s.serve==='home'?'<i class="sv"></i>':''}${esc(c.teams[k].code)}${k==='away'&&s.serve==='away'?'<i class="sv"></i>':''}</b>`;
+      return `<div class="vb">${logo(c,'home',58,'var(--h)')}${nm('home','h')}<span class="vs"><small>SETS</small><b>${s.hs}</b></span><b class="vp">${s.hp}</b><span class="vc">${logo(c,'comp',58,'var(--ac)')}</span><b class="vp">${s.ap}</b><span class="vs"><small>SETS</small><b>${s.as}</b></span>${nm('away','a')}${logo(c,'away',58,'var(--a)')}</div>`}},
+    {id:'hist',name:'คะแนนรายเซต',x:477,y:820,on:false,r:(s,c)=>{const sets=[...s.hist,[s.hp,s.ap]];const row=(k,i)=>`<tr><td>${esc(c.teams[k].code)}</td>${sets.map(x=>`<td class="${x[i]>x[1-i]&&x!==sets.at(-1)?'w':''}">${x[i]}</td>`).join('')}</tr>`;return `<div class="vh"><table>${row('home',0)}${row('away',1)}</table></div>`}},
+    pos(L_title,40,40),pos(L_lower,40,830,false)],
+  init:()=>({hp:11,ap:9,hs:0,as:1,serve:'home',hist:[[21,25]],done:false,ln:'#7 ชัชวาล มั่นคง',li:'ตบ 14 แต้ม · บล็อก 3'}),
+  ctl:[['แต้มเหย้า +1','vp','home'],['แต้มเยือน +1','vp','away'],['เหย้า −1','vm','home'],['เยือน −1','vm','away'],['|'],['สลับฝ่ายเสิร์ฟ','serve'],['เริ่มเซตนี้ใหม่','vreset']],
+  fields:[['ln','Lower third บรรทัด 1'],['li','บรรทัด 2']]}
+};
+
+/* ---------- config + state ---------- */
+const defLayers=k=>Object.fromEntries(SP[k].layers.map((l,i)=>[l.id,{x:l.x,y:l.y,s:1,on:l.on!==false,z:i+1,op:1,lock:false}]));
+const FONTS=[["'Barlow Condensed'",'Barlow Condensed'],["Oswald",'Oswald'],["Kanit",'Kanit (ไทย)'],["Prompt",'Prompt (ไทย)']];
+const okImg=v=>typeof v==='string'&&/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/.test(v)?v:'';
+const CUSTOM={
+  text:{name:'ข้อความ',d:{title:'ขอบคุณผู้ชมทุกท่าน',sub:'ติดตามการแข่งขันได้ทุกวันเสาร์'},x:100,y:300,
+    r:c=>`<div class="ctext"><b>${esc(c.title)}</b>${c.sub?`<span>${esc(c.sub)}</span>`:''}</div>`},
+  image:{name:'รูป/สปอนเซอร์',d:{img:''},x:1560,y:60,
+    r:c=>c.img?`<img class="cimg" src="${esc(c.img)}" alt="">`:`<div class="cph">อัปโหลดรูป</div>`},
+  ticker:{name:'ข้อความวิ่ง',d:{label:'ข่าวสาร',text:'ผลการแข่งขันรอบแรกจะประกาศหลังจบเกม · ขอเชิญชมพิธีมอบรางวัลเวลา 18:00 น.',dur:20},x:40,y:1000,
+    r:c=>`<div class="tick"><span class="lab">${esc(c.label)}</span><div class="tk"><div style="animation-duration:${Number(c.dur)||20}s">${esc(c.text)}</div></div></div>`}
+};
+const custLayer=c=>({id:c.id,name:c.name,custom:c,r:()=>CUSTOM[c.type].r(c)});
+const clone=o=>JSON.parse(JSON.stringify(o));
+function defCfg(k){const d=SP[k];return{theme:{...PRESETS['บูรพา เทา-ทอง']},rules:{...d.rules},teams:clone(d.teams),event:{...d.event},logos:{home:'',away:'',comp:''},layers:defLayers(k),custom:[],font:"'Barlow Condensed'"}}
+function mergeCfg(d,s){
+  const L={...d.layers};for(const[k,v]of Object.entries(s.layers||{}))if(v&&typeof v==='object')L[k]={...(L[k]||{s:1,on:true,z:50,op:1,lock:false}),...v};
+  const custom=(Array.isArray(s.custom)?s.custom:d.custom).filter(c=>c&&CUSTOM[c.type]&&/^c[\w]+$/.test(c.id)).map(c=>({...CUSTOM[c.type].d,...c,img:okImg(c.img)}));
+  for(const c of custom)if(!L[c.id])L[c.id]={x:CUSTOM[c.type].x,y:CUSTOM[c.type].y,s:1,on:true,z:50,op:1,lock:false};
+  return{theme:{...d.theme,...s.theme},rules:{...d.rules,...s.rules},teams:{home:{...d.teams.home,...s.teams?.home},away:{...d.teams.away,...s.teams?.away}},event:{...d.event,...s.event},
+    logos:Object.fromEntries(Object.keys(d.logos).map(k=>[k,okImg(s.logos?.[k])])),layers:L,custom,font:FONTS.some(f=>f[0]===s.font)?s.font:d.font};
+}
+
+const C=window.SB_CONFIG||{};
+const db=(window.supabase&&C.url&&C.key)?window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}}):null;
+/* Align this device's clock to the database server so the studio and OBS show the same time. */
+async function syncClock(){
+  if(!db)return;
+  try{let best=null;
+    for(let i=0;i<3;i++){const t0=Date.now();const{data,error}=await db.rpc('sb_server_now');const t1=Date.now();
+      if(error||data==null)continue;const rtt=t1-t0;if(!best||rtt<best.rtt)best={rtt,off:Number(data)+rtt/2-t1}}
+    if(best)OFF=best.off;
+  }catch(e){}
+}
+window.SBX={esc,pad,PRESETS,CK,ms,freeze,go,fDown,fUp,perLabel,clockTxt,startPeriod,initials,logo,SP,defLayers,FONTS,okImg,CUSTOM,custLayer,clone,defCfg,mergeCfg,now,db,syncClock};
+})();

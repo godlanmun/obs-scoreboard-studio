@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoreboard Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Kanit:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="overlay.css">
+<style>
+html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+body.bg{background:repeating-conic-gradient(#3a3a3a 0 25%,#2c2c2c 0 50%) 0 0/48px 48px}
+#msg{position:fixed;left:16px;bottom:16px;font:16px/1.4 Prompt,sans-serif;color:#fff;background:#000c;padding:8px 14px;border-radius:8px;display:none;z-index:9999}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+const {SP,CK,custLayer,mergeCfg,defCfg,db}=SBX;
+const q=new URLSearchParams(location.search);
+const id=(q.get('m')||'').toLowerCase();
+if(q.get('bg')==='1')document.body.classList.add('bg');
+const stage=document.getElementById('stage'),msgEl=document.getElementById('msg');
+const show=t=>{msgEl.textContent=t;msgEl.style.display=t?'block':'none'};
+let sport=null,cfg=null,state=null,sig='';
+const cache={};
+
+const fit=()=>stage.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;
+addEventListener('resize',fit);fit();
+
+const layers=()=>[...SP[sport].layers,...(cfg.custom||[]).map(custLayer)];
+function theme(){for(const[k]of CK)stage.style.setProperty('--'+k,cfg.theme[k]);stage.style.fontFamily=cfg.font+',Prompt,sans-serif'}
+function build(){
+  stage.innerHTML=layers().map(l=>`<div class="layer" data-id="${SBX.esc(l.id)}"></div>`).join('');
+  for(const k in cache)delete cache[k];
+}
+function place(){
+  for(const el of stage.children){const L=cfg.layers[el.dataset.id];
+    if(!L){el.style.opacity=0;continue}
+    el.style.left=L.x+'px';el.style.top=L.y+'px';el.style.transform=`scale(${L.s})`;el.style.zIndex=L.z;
+    el.style.opacity=L.on?(L.op??1):0;el.classList.toggle('off',!L.on)}
+}
+function paint(){
+  if(!cfg||!state)return;const all=layers();
+  for(const el of stage.children){const l=all.find(x=>x.id===el.dataset.id);if(!l)continue;
+    let h='';try{h=l.r(state,cfg,cfg.rules)}catch(e){}
+    if(cache[l.id]!==h){el.innerHTML=h;cache[l.id]=h}}
+}
+const mergeState=s=>(s&&typeof s==='object'&&Object.keys(s).length)?{...SP[sport].init(),...s}:SP[sport].init();
+
+async function loadAll(){
+  const[{data:m,error:e1},{data:r,error:e2}]=await Promise.all([
+    db.from('sb_matches').select('sport,config').eq('id',id).maybeSingle(),
+    db.from('sb_match_state').select('state').eq('id',id).maybeSingle()]);
+  if(e1||e2){show('เชื่อมต่อฐานข้อมูลไม่ได้ กำลังลองใหม่…');return}
+  if(!m){show('ไม่พบช่อง "'+id+'" ให้สร้างช่องในหน้า Studio ก่อน');return}
+  show('');
+  sport=(m.sport in SP)?m.sport:'basketball';
+  cfg=mergeCfg(defCfg(sport),m.config||{});
+  state=mergeState(r?.state);
+  const nsig=sport+'|'+layers().map(l=>l.id).join(',');
+  if(nsig!==sig){sig=nsig;build()}
+  theme();place();paint();
+}
+
+if(!db)show('ยังไม่ได้ตั้งค่า Supabase ใน config.js');
+else if(!/^[a-z0-9-]{3,40}$/.test(id))show('ใส่รหัสช่องใน URL เช่น overlay.html?m=buu-court-1');
+else{
+  SBX.syncClock();
+  db.channel('sb-'+id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'sb_matches',filter:'id=eq.'+id},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'sb_match_state',filter:'id=eq.'+id},p=>{
+      if(sport&&p.new&&p.new.state){state=mergeState(p.new.state);paint()}else loadAll()})
+    .subscribe(s=>{if(s==='SUBSCRIBED')loadAll();if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')show('การเชื่อมต่อสดขาด กำลังลองใหม่…')});
+  loadAll();
+  const poll=setInterval(loadAll,15000);
+  const ticker=setInterval(paint,100);
+  const resync=setInterval(()=>SBX.syncClock(),300000);
+}
+}
+</script>
+</body>
+</html>

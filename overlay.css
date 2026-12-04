@@ -1,0 +1,73 @@
+/* Shared graphics for studio preview and OBS overlay (1920x1080 space) */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:'Barlow Condensed',Prompt,sans-serif;line-height:1}
+.layer{position:absolute;transform-origin:0 0;transition:opacity .3s}
+.layer.off{pointer-events:none}
+/* shared overlay parts */
+.lg{display:inline-grid;place-items:center;flex:none;overflow:hidden}
+.lg img{width:100%;height:100%;object-fit:contain}
+.ini{height:100%;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:3px solid #ffffff70}
+.evt{display:flex;align-items:center;gap:16px;background:var(--p);color:var(--t);padding:10px 26px 10px 10px;border-radius:12px;box-shadow:0 10px 28px #0007;font-family:Prompt}
+.evt b{display:block;font-size:32px;line-height:1.2}.evt span{font-size:22px;opacity:.8}
+.lower{display:flex;width:820px;background:var(--p);color:var(--t);border-radius:12px;overflow:hidden;box-shadow:0 10px 28px #0007;font-family:Prompt;line-height:1.2}
+.lower i{width:22px;background:var(--ac)}.lower div{padding:16px 28px}.lower b{display:block;font-size:44px}.lower span{font-size:30px;opacity:.85}
+
+/* basketball: corner bug */
+.bk{display:flex;height:152px;box-shadow:0 10px 30px #0008;border-radius:8px;overflow:hidden}
+.bkr{display:grid;grid-template-columns:150px 110px 70px;align-items:center;height:64px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 65%,#000));color:#fff}
+.bkr .tn{padding-left:20px;font-size:42px;font-weight:800;white-space:nowrap;overflow:hidden}
+.bkr .sc{font-size:58px;font-weight:800;text-align:center}
+.bkr .fl{height:100%;display:grid;place-items:center;font-size:34px;background:var(--p);color:var(--t)}
+.bkr .fl.bn{background:var(--ac);color:var(--p2)}
+.bkm{display:grid;grid-template-columns:260px 70px;height:24px;background:var(--p);color:var(--t);font-size:18px;font-weight:700}
+.bkm i{margin:10px 30px 0 160px;border-top:3px dashed #ffffff55}.bkm span{text-align:center;align-self:center}
+.bkc{width:200px;background:var(--p2);color:#fff;display:grid;align-content:center;justify-items:center;gap:8px}
+.bkc b{font-size:72px;font-weight:700}.bkc span{font-size:38px;font-weight:700}.bkc em{font-style:normal;color:var(--ac);margin-left:10px}
+
+/* football: compact top bar */
+.fb{display:flex;align-items:stretch;height:64px;background:var(--p);color:var(--t);box-shadow:0 10px 28px #0007;border-radius:6px}
+.fb .lg{width:64px;height:64px;padding:6px}
+.fb .n{width:140px;display:grid;place-items:center;font-size:46px;font-weight:800}
+.fb i{width:12px;background:var(--c)}
+.fb .s{width:64px;display:grid;place-items:center;font-size:56px;font-weight:800}
+.fb .cmp{width:84px;background:var(--p2);display:grid;place-items:center}
+.fcl{width:170px;height:52px;background:var(--p2);color:#fff;border-radius:0 0 12px 12px;display:flex;justify-content:center;align-items:baseline;padding-top:6px;font-size:40px;font-weight:700}
+.fcl small{font-size:24px;color:var(--ac);margin-right:8px}
+.fad{height:52px;padding:0 16px;border-radius:0 0 12px 12px;background:var(--ac);color:var(--p2);display:grid;place-items:center;font-size:38px;font-weight:800}.fad.off{opacity:0}
+
+/* baseball / softball: top strip */
+.sbt{width:640px;height:34px;background:var(--p2);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:24px;font-weight:700;text-transform:uppercase;font-family:'Barlow Condensed',Prompt}
+.sbt span{opacity:.8}
+.sbs{display:flex;width:640px;height:60px;box-shadow:0 10px 28px #0007}
+.sbs .tm{flex:1;display:flex;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 70%,#000));color:#fff;border-right:3px solid var(--p2)}
+.sbs small{font-size:22px;opacity:.9}.sbs b{flex:1;font-size:34px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbs em{font-style:normal;font-size:46px;font-weight:800}
+.sbi{width:56px;height:94px;background:var(--p2);color:#fff;display:grid;place-content:center;justify-items:center;gap:5px}
+.sbi b{font-size:42px;font-weight:800}
+.tri{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;opacity:.3}
+.tri.u{border-bottom:13px solid var(--ac)}.tri.d{border-top:13px solid var(--ac)}.tri.on{opacity:1}
+.sbb{width:100px;height:94px;background:var(--p2);display:grid;justify-items:center;align-content:center;gap:4px}
+.sbb .outs{display:flex;gap:8px}.sbb u{width:14px;height:14px;border-radius:50%;background:#ffffff40}.sbb u.on{background:var(--ac)}
+.sbc{width:170px;height:94px;display:grid;grid-template-rows:50px 44px;text-align:center}
+.sbc b{background:var(--p2);color:#fff;font-size:40px;font-weight:800;display:grid;place-items:center}
+.sbc span{background:var(--ac);color:#111;font-size:36px;font-weight:800;display:flex;justify-content:center;align-items:center}.sbc span small{font-size:22px;margin-left:6px}
+
+/* volleyball: bottom centre bar */
+.vb{display:flex;height:70px;box-shadow:0 10px 30px #0008;border-radius:6px;overflow:hidden}
+.vb>.lg{width:110px!important;height:70px!important;background:#fff;padding:6px}
+.vn{min-width:170px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 65%,#000));color:#fff;font-size:48px;font-weight:800}
+.sv{width:18px;height:18px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px #ffffff55}
+.vs{width:64px;background:var(--p);color:var(--t);display:grid;place-content:center;text-align:center;gap:2px}
+.vs small{font-size:16px;font-weight:700;opacity:.8}.vs b{font-size:38px;font-weight:800}
+.vp{width:86px;background:var(--p);color:var(--t);display:grid;place-items:center;font-size:54px;font-weight:800}
+.vc{width:110px;background:var(--p2);display:grid;place-items:center}
+.vh{background:var(--p);color:var(--t);border-radius:10px;padding:10px 16px;box-shadow:0 10px 28px #0007;font-size:32px;font-weight:700}
+.vh table{border-collapse:collapse}.vh td{padding:4px 14px;text-align:center}.vh td:first-child{text-align:left;color:var(--ac)}.vh tr+tr td{border-top:2px solid #ffffff22}
+.vh .w{color:var(--ac)}
+.ctext{background:var(--p);color:var(--t);border-radius:12px;padding:16px 30px;box-shadow:0 10px 28px #0007;font-family:Prompt;line-height:1.25;border-left:14px solid var(--ac);max-width:1400px}
+.ctext b{display:block;font-size:44px}.ctext span{font-size:28px;opacity:.85}
+.cimg{display:block;max-width:420px;max-height:300px}
+.cph{width:300px;height:160px;border:4px dashed #fff9;color:#fff;display:grid;place-items:center;font:600 30px Prompt;background:#0005;border-radius:12px}
+.tick{display:flex;width:1840px;height:64px;background:var(--p);color:var(--t);box-shadow:0 10px 28px #0007;font-family:Prompt;overflow:hidden;border-radius:8px}
+.tick .lab{flex:none;background:var(--ac);color:var(--p2);font-weight:700;font-size:30px;padding:0 24px;display:grid;place-items:center}
+.tick .tk{flex:1;overflow:hidden;display:flex;align-items:center}
+.tick .tk div{white-space:nowrap;font-size:30px;padding-left:100%;animation:tk linear infinite}
+@keyframes tk{to{transform:translateX(-100%)}}
