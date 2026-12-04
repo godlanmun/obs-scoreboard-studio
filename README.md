@@ -31,3 +31,7 @@
 ## Deploy
 
 เป็นเว็บแบบ static ไม่ต้อง build ใช้ Vercel โดยไม่ต้องเลือก framework
+
+---
+
+Copyright © 2026 อาจารย์ ดร.สุภวุฒิ ภูมิรัตน. All rights reserved.

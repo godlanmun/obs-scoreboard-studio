@@ -28,6 +28,12 @@ input[type=text],input[type=password],input[type=number],select{font:inherit;fon
 <link rel="stylesheet" href="overlay.css">
 </head>
 <body>
+<style>
+.beta{background:#2e3035;color:#f3efe2;border-bottom:3px solid #c9a227;font:14px/1.5 Prompt,system-ui,sans-serif}
+.beta div{max-width:1320px;margin:0 auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.beta b{background:#c9a227;color:#16130a;border-radius:6px;padding:1px 10px;font-size:13px;font-weight:700}
+</style>
+<div class="beta" role="note"><div><b>BETA</b><span>เว็บแอปพลิเคชันทดลองใช้งาน ยังไม่เผยแพร่ใช้งานจริง</span></div></div>
 
 <style>
 .top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
@@ -241,6 +247,24 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:110px;border
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="shared.js"></script>
+<style>
+.foot{margin-top:28px;background:#2e3035;color:#d9d6cc;border-top:4px solid #c9a227;font:14px/1.6 Prompt,system-ui,sans-serif}
+.foot .in{max-width:1320px;margin:0 auto;padding:22px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.foot .cr{color:#fff;font-weight:500}
+.foot .sub{color:#b9b5aa;font-size:13px}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot a{color:#e3bd45;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.foot a:hover{text-decoration:underline}
+</style>
+<footer class="foot">
+  <div class="in">
+    <div>
+      <div class="cr">Copyright © 2026 อาจารย์ ดร.สุภวุฒิ ภูมิรัตน. All rights reserved.</div>
+      <div class="sub">OBS Scoreboard Studio · สาขาวิชาการสื่อสารทางกีฬา คณะวิทยาศาสตร์การกีฬา มหาวิทยาลัยบูรพา</div>
+    </div>
+    <nav aria-label="ลิงก์ท้ายหน้า"><a href="./">หน้า Studio</a><a href="manual.html">คู่มือการใช้งาน</a></nav>
+  </div>
+</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
