@@ -125,7 +125,7 @@ else{
   const poll=setInterval(loadAll,15000);
   const ticker=setInterval(paint,100);
   const resync=setInterval(()=>SBX.syncClock(),300000);
-  presence=db.channel('obs-'+id,{config:{presence:{key:Math.random().toString(36).slice(2)}}});
+  presence=db.channel('obs-'+id,{config:{presence:{key:Math.random().toString(36).slice(2),enabled:true}}});
   presence.subscribe(st=>{if(st==='SUBSCRIBED'){joined=true;presence.track({obs:!!O,level:-1,rb:null,scene:'',t:Date.now()});report()}});
   const rep=setInterval(report,5000);
   if(O)for(const ev of ['obsSceneChanged','obsReplaybufferStarted','obsReplaybufferStopped','obsReplaybufferSaved'])document.addEventListener(ev,()=>report());

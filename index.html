@@ -499,7 +499,7 @@ let presenceCh=null;
 function watchObs(){
   if(presenceCh){db.removeChannel(presenceCh);presenceCh=null}obsPeers=[];
   if(!db||!link)return;
-  presenceCh=db.channel('obs-'+link.id);
+  presenceCh=db.channel('obs-'+link.id,{config:{presence:{key:'studio-'+Math.random().toString(36).slice(2),enabled:true}}});
   presenceCh.on('presence',{event:'sync'},()=>{const st=presenceCh.presenceState();obsPeers=Object.values(st).map(a=>a[a.length-1]).filter(Boolean)}).subscribe();
 }
 function newReplay(save){const rc=cfg().replay||REPLAY_D,dur=Math.min(30,Math.max(3,Number(rc.dur)||8)),speed=Number(rc.speed)||50;
